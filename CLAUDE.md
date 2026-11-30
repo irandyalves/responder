@@ -3,7 +3,7 @@
 Sistema de presença/pesquisa em cultos e eventos (React 18 + Vite + Tailwind + Firestore).
 - GitHub: https://github.com/irandyalves/responder (branch `main`)
 - Firebase: projeto `conta-pessoas-iasd` → https://conta-pessoas-iasd.web.app (público), `/admin` (painel, login Google irandyalves@gmail.com), `/telao`
-- Pastas locais: casa `D:\_SISTEMAS\RESPONDER`, trabalho `F:\_SISTEMAS\RESPONDER`
+- Pastas locais: casa `F:\_SISTEMAS\RESPONDER`, trabalho `D:\_SISTEMAS\RESPONDER`
 
 ## Antes de começar
 ```
