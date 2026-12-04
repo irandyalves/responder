@@ -1353,12 +1353,17 @@ export default function MobileForm({ preview = false }) {
         {/* TÍTULO DA CAPA (QUANDO BOTÃO COMEÇAR ESTÁ ATIVO E AINDA NÃO CLICOU) */}
         {currentStep === 'p1' && questionsConfig.mostrarBotaoComecar !== false && !jaClicouComecar && (
           <div className="mt-2 pt-3 flex flex-col">
+            {questionsConfig.capaLogo && (
+              <div className={getAlinhamentoClass(questionsConfig.capaLogoAlinhamento || 'center')} style={{ marginBottom: Number(questionsConfig.capaLogoEspaco ?? 16) }}>
+                <img src={questionsConfig.capaLogo} alt="" className="inline-block h-auto max-w-full" style={{ width: Number(questionsConfig.capaLogoLargura) || 120 }} />
+              </div>
+            )}
             {linhasCapa(questionsConfig).map((l, i, todas) => {
               const Linha = l.texto ? 'p' : 'h3';
               return (
                 <div
                   key={l.id}
-                  style={{ ...l.caixa, marginBottom: i < todas.length - 1 ? l.espaco : 0 }}
+                  style={{ ...l.caixa, marginBottom: i < todas.length - 1 ? l.espaco : Number(questionsConfig[`${l.id}Espaco`] ?? 0) }}
                   className={`t-capa ${l.texto ? 't-capa-texto' : 't-titulo'} ${getAlinhamentoClass(l.alinhamento)} ${l.classeCaixa}`}
                 >
                   <Linha

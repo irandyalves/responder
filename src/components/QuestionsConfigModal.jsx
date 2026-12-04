@@ -60,6 +60,7 @@ import RecuperarVersao from './RecuperarVersao';
 import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
 import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagina, semPagina, temTituloPagina, transferirPagina, tituloParaPergunta, padraoPergunta, padraoTela1, novoTitulo } from '../utils/pagina';
 import LinhasPergunta from './LinhasPergunta';
+import LogoCapa from './LogoCapa';
 import useDesfazer from '../utils/useDesfazer';
 import IconeEspera, { ICONES_ESPERA } from './IconeEspera';
 import PreviewCelular from './PreviewCelular';
@@ -1647,16 +1648,18 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
               )}
               <Aba ativa={activeTab === 'fim'} onClick={() => setActiveTab('fim')}>Fim</Aba>
 
-              {/* Botão + Add Tab em verde (com apenas um +) */}
-              <button
-                type="button"
-                onClick={() => (semAcompanhantes ? setShowTipoNovaTelaModal(true) : handleNovaPergunta())}
-                className="mb-2 px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-700/40 hover:bg-slate-700 border border-slate-700 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 ml-auto sm:ml-2 shadow-sm"
-                title="Adicionar mais uma tela / aba no fluxo de perguntas"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Nova tela</span>
-              </button>
+              {/* Nova tela: sempre visível à direita; as abas rolam por baixo dele */}
+              <div className="sticky right-0 z-10 ml-auto shrink-0 self-stretch flex items-center pl-3 bg-slate-950 shadow-[-14px_0_12px_-6px_rgb(2,6,23)]">
+                <button
+                  type="button"
+                  onClick={() => (semAcompanhantes ? setShowTipoNovaTelaModal(true) : handleNovaPergunta())}
+                  className="mb-2 min-h-[34px] px-3.5 py-1.5 text-xs font-bold text-slate-950 bg-emerald-500 hover:bg-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap active:scale-95 shadow-sm motion-reduce:transition-none"
+                  title="Adicionar mais uma tela no fluxo de perguntas"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={3} />
+                  <span>Nova tela</span>
+                </button>
+              </div>
 
             </div>
 
@@ -1804,6 +1807,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   <TopoPainel titulo="Início" slot={setSlotAcoes}>
                     {linhasCapa(config).some((l) => l.classeCaixa) && <span className="painel-topo-nome">Formato Fundo dos Cards</span>}
                   </TopoPainel>
+                  <LogoCapa config={config} setCampo={setCampo} />
                   {/* Mesma ordem do celular: arraste para trocar */}
                   <EstiloLinhasTitulo
                     key={activeTab}
@@ -1827,7 +1831,6 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                     )}
                     linhas={(() => {
                       let numero = 0;
-                      const ultima = linhasCapa(config).slice(-1)[0]?.id;
                       return ordemCapa(config).map((id) => {
                         const l = LINHAS_CAPA.find((x) => x.id === id);
                         const primeiro = id === 'capaTitulo1';
@@ -1858,7 +1861,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                           faixa: config[`${id}Altura`] ?? config.capaAltura ?? config.faixaPadrao,
                           onFaixa: (v) => setCampo(`${id}Altura`, v),
                           espaco: Number(config[`${id}Espaco`] ?? CAPA_ESPACO_PADRAO),
-                          onEspaco: texto && id !== ultima ? (v) => setCampo(`${id}Espaco`, v) : undefined
+                          onEspaco: (v) => setCampo(`${id}Espaco`, v)
                         };
                       });
                     })()}
