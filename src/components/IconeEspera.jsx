@@ -15,6 +15,16 @@ export const ICONES_ESPERA = [
   { id: 'roda', label: 'Roda de luz' }
 ];
 
+// Ícone próprio: imagem enviada pelo admin, com uma animação simples
+export const ANIMACOES_IMAGEM = [
+  { id: 'flutuar', label: 'Flutuar' },
+  { id: 'pulsar', label: 'Pulsar' },
+  { id: 'balancar', label: 'Balançar' },
+  { id: 'girar', label: 'Girar' },
+  { id: 'brilhar', label: 'Brilhar' },
+  { id: 'nenhuma', label: 'Parado' }
+];
+
 const T = { stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
 
 function Svg({ children, className = '' }) {
@@ -103,7 +113,16 @@ const DESENHOS = {
   )
 };
 
-export default function IconeEspera({ tipo = 'lapis', tamanho = 128 }) {
+export default function IconeEspera({ tipo = 'lapis', tamanho = 128, imagem = '', animacao = 'flutuar' }) {
+  if (tipo === 'meu') {
+    return (
+      <div className="relative flex items-center justify-center" style={{ width: tamanho, height: tamanho }}>
+        {imagem
+          ? <img src={imagem} alt="" className={`max-w-full max-h-full object-contain ${animacao !== 'nenhuma' ? `im-${animacao}` : ''}`} />
+          : <span className="w-[70%] h-[70%] rounded-lg border-2 border-dashed border-slate-500 flex items-center justify-center text-slate-400 font-bold" style={{ fontSize: tamanho * 0.4 }}>+</span>}
+      </div>
+    );
+  }
   if (tipo === 'roda' || !DESENHOS[tipo]) {
     const s = tamanho;
     return (

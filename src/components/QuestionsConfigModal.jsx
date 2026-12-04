@@ -60,9 +60,9 @@ import RecuperarVersao from './RecuperarVersao';
 import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
 import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagina, semPagina, temTituloPagina, transferirPagina, tituloParaPergunta, padraoPergunta, padraoTela1, novoTitulo } from '../utils/pagina';
 import LinhasPergunta from './LinhasPergunta';
-import LogoCapa from './LogoCapa';
+import LogoCapa, { EnviarImagem } from './LogoCapa';
 import useDesfazer from '../utils/useDesfazer';
-import IconeEspera, { ICONES_ESPERA } from './IconeEspera';
+import IconeEspera, { ANIMACOES_IMAGEM, ICONES_ESPERA } from './IconeEspera';
 import PreviewCelular from './PreviewCelular';
 import CamposFinais, { InserirCampo } from './CamposFinais';
 import { FORMATOS_CAMPO, formatoPorId } from '../utils/campoTexto';
@@ -1682,7 +1682,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   <TopoPainel titulo="Boas-vindas" slot={setSlotAcoes} />
                   <Secao titulo="Ícone animado" descricao="Aparece no celular enquanto a pesquisa não foi liberada.">
                     <div className="grid grid-cols-5 gap-1.5">
-                      {ICONES_ESPERA.map((ic) => {
+                      {[...ICONES_ESPERA, { id: 'meu', label: 'Meu ícone' }].map((ic) => {
                         const sel = (config.esperaIcone || 'lapis') === ic.id;
                         return (
                           <button
@@ -1693,12 +1693,25 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             onClick={() => setCampo('esperaIcone', ic.id)}
                             className={`flex flex-col items-center gap-1 p-2 rounded-lg border transition ${sel ? 'bg-slate-100/10 border-slate-200' : 'border-transparent hover:bg-slate-100/5'}`}
                           >
-                            <IconeEspera tipo={ic.id} tamanho={34} />
+                            <IconeEspera tipo={ic.id} tamanho={34} imagem={config.esperaImg} animacao="nenhuma" />
                             <span className={`text-[11px] leading-tight text-center ${sel ? 'text-white' : 'text-slate-400'}`}>{ic.label}</span>
                           </button>
                         );
                       })}
                     </div>
+                    {config.esperaIcone === 'meu' && (
+                      <div className="mt-2 pt-2.5 border-t border-slate-700/60 ed-grade">
+                        <EnviarImagem config={config} setCampo={setCampo} prefixo="esperaImg" rotulo="Enviar meu ícone (PNG, JPG ou GIF)" />
+                        {config.esperaImg && (
+                          <>
+                            <LinhaEfeito rotulo="Animação" opcoes={ANIMACOES_IMAGEM} valor={config.esperaImgAnimacao || 'flutuar'} onChange={(v) => setCampo('esperaImgAnimacao', v)} />
+                            <BarraFormato>
+                              <MiniSlider rotulo="Tamanho" valor={Number(config.esperaImgTamanho) || 128} min={48} max={260} onChange={(v) => setCampo('esperaImgTamanho', v)} />
+                            </BarraFormato>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </Secao>
                   <EstiloLinhasTitulo
                     key={activeTab}

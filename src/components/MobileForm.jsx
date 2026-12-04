@@ -1284,7 +1284,7 @@ export default function MobileForm({ preview = false }) {
         <div className="t-painel w-full max-w-sm bg-slate-900/90 border border-slate-800 rounded-3xl p-8 sm:p-9 shadow-2xl relative space-y-7 flex flex-col items-center">
           
           {/* ÍCONE ANIMADO ESCOLHIDO PELO ADMIN */}
-          <IconeEspera tipo={questionsConfig.esperaIcone || 'lapis'} tamanho={128} />
+          <IconeEspera tipo={questionsConfig.esperaIcone === 'meu' && !questionsConfig.esperaImg ? 'lapis' : questionsConfig.esperaIcone || 'lapis'} tamanho={questionsConfig.esperaIcone === 'meu' ? Number(questionsConfig.esperaImgTamanho) || 128 : 128} imagem={questionsConfig.esperaImg} animacao={questionsConfig.esperaImgAnimacao || 'flutuar'} />
 
           {/* TEXTO EM EXATAS 3 LINHAS COM FONTES E CORES INDIVIDUAIS */}
           <div className="space-y-1 text-center">
