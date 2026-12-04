@@ -82,7 +82,42 @@ function recorte(d, w, h) {
   return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-export async function processarLogo(original, { removerFundo = true, tolerancia = 12 } = {}) {
+// Guarda a imagem enviada já reduzida: permite refazer fundo e contorno depois, mesmo após recarregar
+export async function reduzirOriginal(src) {
+  const img = await carregar(src);
+  const escala = Math.min(1, LOGO_LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * escala));
+  c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const webp = c.toDataURL('image/webp', 0.92);
+  return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
+}
+
+// Contorno: a silhueta do desenho pintada na cor, carimbada em volta; a imagem cresce para caber
+function comContorno(fonte, k, cor) {
+  const silhueta = document.createElement('canvas');
+  silhueta.width = fonte.width; silhueta.height = fonte.height;
+  const s = silhueta.getContext('2d');
+  s.drawImage(fonte, 0, 0);
+  s.globalCompositeOperation = 'source-in';
+  s.fillStyle = cor;
+  s.fillRect(0, 0, fonte.width, fonte.height);
+  const saida = document.createElement('canvas');
+  saida.width = fonte.width + k * 2; saida.height = fonte.height + k * 2;
+  const o = saida.getContext('2d');
+  const passos = Math.max(24, k * 6);
+  for (let r = k; r > 0; r -= Math.max(1, Math.floor(k / 3))) {
+    for (let a = 0; a < passos; a++) {
+      const ang = (a / passos) * Math.PI * 2;
+      o.drawImage(silhueta, k + Math.cos(ang) * r, k + Math.sin(ang) * r);
+    }
+  }
+  o.drawImage(fonte, k, k);
+  return saida;
+}
+
+export async function processarLogo(original, { removerFundo = true, tolerancia = 12, contorno = 0, contornoCor = '#ffffff' } = {}) {
   const img = await carregar(original);
   const escala = Math.min(1, LOGO_LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * escala));
@@ -94,10 +129,11 @@ export async function processarLogo(original, { removerFundo = true, tolerancia 
   const dados = ctx.getImageData(0, 0, w, h);
   if (removerFundo) tirarFundo(dados.data, w, h, tolerancia);
   const r = recorte(dados.data, w, h) || { x: 0, y: 0, w, h };
-  const saida = document.createElement('canvas');
+  let saida = document.createElement('canvas');
   saida.width = r.w; saida.height = r.h;
   ctx.putImageData(dados, 0, 0);
   saida.getContext('2d').drawImage(tela, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+  if (contorno > 0) saida = comContorno(saida, Math.round(contorno), contornoCor);
   const webp = saida.toDataURL('image/webp', 0.9);
   return webp.startsWith('data:image/webp') ? webp : saida.toDataURL('image/png');
 }
