@@ -1878,10 +1878,13 @@ export default function MobileForm({ preview = false }) {
                       return n;
                     });
                     const botao = (ativo, cor) => `t-card min-h-[52px] rounded-2xl border text-sm font-bold transition active:scale-[0.98] motion-reduce:transition-none ${ativo ? cor : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'}`;
-                    const SimNao = ({ valor, onEscolher, sim = 'sim', nao = 'nao' }) => (
+                    const corDe = (k, qual) => { const c = tela[`${k}Cor${qual}`]; return c && c !== 'tema' ? getCorTextoLinhaClass(c, '') : ''; };
+                    // cor escolhida no editor substitui a cor padrão da letra do botão
+                    const comCor = (base, cor) => (cor ? `${base.replace(/text-slate-\d+/g, '')} ${cor}` : base);
+                    const SimNao = ({ valor, onEscolher, sim = 'sim', nao = 'nao', parte = 'botoes' }) => (
                       <div className="grid grid-cols-2 gap-3" role="group">
-                        <button type="button" aria-pressed={valor === sim} onClick={() => onEscolher(sim)} className={botao(valor === sim, 'bg-emerald-500 border-emerald-400 text-slate-950')}>{tela.textoSim || 'SIM'}</button>
-                        <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} className={botao(valor === nao, 'bg-slate-100 border-white text-slate-900')}>{tela.textoNao || 'NÃO'}</button>
+                        <button type="button" aria-pressed={valor === sim} onClick={() => onEscolher(sim)} className={comCor(botao(valor === sim, 'bg-emerald-500 border-emerald-400 text-slate-950'), corDe(parte, 'Sim'))}>{tela.textoSim || 'SIM'}</button>
+                        <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} className={comCor(botao(valor === nao, 'bg-slate-100 border-white text-slate-900'), corDe(parte, 'Nao'))}>{tela.textoNao || 'NÃO'}</button>
                       </div>
                     );
                     const textoParte = (k) => {
@@ -1927,7 +1930,7 @@ export default function MobileForm({ preview = false }) {
                       ),
                       grupoBotoes: () => (
                         <div key="grupoBotoes" className="space-y-1.5">
-                          <SimNao valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
+                          <SimNao parte="grupoBotoes" valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
                           {grupo === 'Sim' && <p className="text-[11px] text-emerald-300/90">Ao finalizar, o WhatsApp abre para você entrar no grupo.</p>}
                         </div>
                       )
