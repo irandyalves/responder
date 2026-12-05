@@ -1933,8 +1933,10 @@ export default function MobileForm({ preview = false }) {
                       )
                     };
                     return (
-                      <div className="space-y-3">
-                        {ordemContato(tela).map((k) => (partes[k] ? partes[k]() : textoParte(k)))}
+                      <div>
+                        {ordemContato(tela).map((k) => ({ k, el: partes[k] ? partes[k]() : textoParte(k) })).filter((p) => p.el).map(({ k, el }, i, lista) => (
+                          <div key={k} style={{ marginBottom: i < lista.length - 1 ? Number(tela[`${k}Espaco`] ?? 12) : 0 }}>{el}</div>
+                        ))}
                       </div>
                     );
                   })()}

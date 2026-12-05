@@ -2795,6 +2795,8 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                           const ehZap = telaAlvo.tipo === 'whatsapp';
                           const set = (k) => (v) => handleUpdateTelaProp(extraIndex, k, v);
                           const campoMini = (k, padrao, larg, ph) => <input type="text" aria-label={ph} value={telaAlvo[k] ?? padrao} placeholder={ph} onChange={(e) => set(k)(e.target.value)} className={`texto-campo ${larg}`} />;
+                          const espacoDe = (k) => Number(telaAlvo[`${k}Espaco`] ?? 12);
+                          const sliderEspaco = (k) => <MiniSlider rotulo="Espaço até o próximo" icone="espaco" valor={espacoDe(k)} min={0} max={80} onChange={set(`${k}Espaco`)} />;
                           const linhaTexto = (k) => {
                             const d = TEXTOS_CONTATO[k];
                             return {
@@ -2806,18 +2808,19 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                               caixa: telaAlvo[`${k}Caixa`], onCaixa: set(`${k}Caixa`),
                               alinhamento: telaAlvo[`${k}Alinhamento`] || 'center', onAlinhamento: set(`${k}Alinhamento`),
                               ...fonteBordaLinha((s) => telaAlvo[`${k}${s}`], (s, v) => handleUpdateTelaProp(extraIndex, `${k}${s}`, v)),
+                              espaco: espacoDe(k), onEspaco: set(`${k}Espaco`),
                               ...(k === 'grupoNome' ? { placeholder: 'Adventistas Asa Norte' } : {})
                             };
                           };
                           const linhas = ordemContato(telaAlvo).map((k) => {
                             if (k === 'botoes') return {
-                              chave: k, rotulo: ehZap ? 'WhatsApp' : 'E-mail', fixa: true, removivel: false, semBarra: true,
+                              chave: k, rotulo: ehZap ? 'WhatsApp' : 'E-mail', fixa: true, removivel: false, semBarra: true, aoLado: sliderEspaco(k),
                               corpo: <>{campoMini('textoSim', 'SIM', 'max-w-[80px]', 'SIM')}{campoMini('textoNao', 'NÃO', 'max-w-[80px]', 'NÃO')}{campoMini('placeholder', '', '', 'Exemplo no campo')}</>
                             };
                             if (k === 'grupoBotoes') {
                               const link = String(telaAlvo.grupoLink || '').trim();
                               return {
-                                chave: k, rotulo: 'Convite', fixa: true, removivel: false, semBarra: true,
+                                chave: k, rotulo: 'Convite', fixa: true, removivel: false, semBarra: true, aoLado: sliderEspaco(k),
                                 corpo: campoMini('grupoLink', '', '', 'Link chat.whatsapp.com/… ou número do responsável'),
                                 abaixo: <p className="texto-abaixo text-[11px] text-slate-400">{/^(https?:\/\/|chat\.whatsapp\.com)/i.test(link) ? 'Link: o WhatsApp abre direto em “Entrar no grupo”.' : link.replace(/\D/g, '').length >= 10 ? 'Número: abre conversa com o responsável com a mensagem pronta pedindo para entrar.' : 'Cole o link de convite do grupo ou digite o número do responsável.'}</p>
                               };
