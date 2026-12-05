@@ -1316,21 +1316,21 @@ export default function MobileForm({ preview = false }) {
           <IconeEspera tipo={questionsConfig.esperaIcone === 'meu' && !questionsConfig.esperaImg ? 'lapis' : questionsConfig.esperaIcone || 'lapis'} tamanho={questionsConfig.esperaIcone === 'meu' ? Number(questionsConfig.esperaImgTamanho) || 128 : 128} imagem={questionsConfig.esperaImg} animacao={questionsConfig.esperaImgAnimacao || 'flutuar'} />
 
           {/* TEXTO EM EXATAS 3 LINHAS COM FONTES E CORES INDIVIDUAIS */}
-          <div className="space-y-1 text-center">
+          <div className="text-center">
             <h2 
-              style={{ fontSize: `${questionsConfig.esperaLinha1Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha1', false) }}
+              style={{ marginBottom: Number(questionsConfig.esperaLinha1Espaco ?? 4), fontSize: `${questionsConfig.esperaLinha1Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha1', false) }}
               className={`font-black tracking-wide uppercase leading-tight drop-shadow-sm ${getCorTextoLinhaClass(questionsConfig.esperaLinha1Cor, 'text-white')}`}
             >
               {questionsConfig.esperaLinha1 ?? 'DENTRO DE INSTANTES'}
             </h2>
             <h2 
-              style={{ fontSize: `${questionsConfig.esperaLinha2Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha2', false) }}
+              style={{ marginBottom: Number(questionsConfig.esperaLinha2Espaco ?? 4), fontSize: `${questionsConfig.esperaLinha2Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha2', false) }}
               className={`font-black tracking-wide uppercase leading-tight drop-shadow-sm ${getCorTextoLinhaClass(questionsConfig.esperaLinha2Cor, 'text-amber-300')}`}
             >
               {questionsConfig.esperaLinha2 ?? 'ESTARÁ LIBERADO'}
             </h2>
             <h2 
-              style={{ fontSize: `${questionsConfig.esperaLinha3Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha3', false) }}
+              style={{ marginBottom: Number(questionsConfig.esperaLinha3Espaco ?? 0), fontSize: `${questionsConfig.esperaLinha3Tamanho || questionsConfig.esperaFonteTamanho || 26}px`, ...fonteEBorda(questionsConfig, 'esperaLinha3', false) }}
               className={`font-black tracking-wide uppercase leading-tight drop-shadow-sm ${getCorTextoLinhaClass(questionsConfig.esperaLinha3Cor, 'text-emerald-400')}`}
             >
               {questionsConfig.esperaLinha3 ?? 'PARA RESPONDER.'}

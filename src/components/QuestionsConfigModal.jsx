@@ -1782,7 +1782,9 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                       familia: config[`esperaLinha${n}Familia`],
                       onFamilia: (v) => setCampo(`esperaLinha${n}Familia`, v),
                       italico: config[`esperaLinha${n}Italico`],
-                      onItalico: (v) => setCampo(`esperaLinha${n}Italico`, v)
+                      onItalico: (v) => setCampo(`esperaLinha${n}Italico`, v),
+                      espaco: Number(config[`esperaLinha${n}Espaco`] ?? (n === '3' ? 0 : 4)),
+                      onEspaco: (v) => setCampo(`esperaLinha${n}Espaco`, v)
                     }))}
                   />
 
