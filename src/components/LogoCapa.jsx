@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
-import { Alinhamento, BarraFormato, Chave, Cores, MiniSlider, Secao } from './Controles';
+import { Alinhamento, BarraFormato, Chave, Cores, MiniSlider, Secao, Segmentos } from './Controles';
+import { CORES_DEGRADE, DIRECOES_DEGRADE, TIPOS_DEGRADE, estiloFundo } from '../utils/fundo';
 import { CORES_TEXTO_LINHAS, corTextoHex } from '../utils/estilos';
 import { lerArquivo, processarLogo, reduzirFoto, reduzirOriginal } from '../utils/logo';
 
@@ -158,6 +159,9 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
     }
   };
   const escuro = Number(config[`${prefixo}Escuro`] ?? 50);
+  const tipo = config[`${prefixo}Tipo`] || 'nenhum';
+  const corSel = config[`${prefixo}Cor`] || 'nenhuma';
+  const efeito = estiloFundo(config, prefixo);
   return (
     <Secao titulo={titulo}>
       <input ref={entrada} type="file" accept="image/*" className="hidden" onChange={escolher} />
@@ -170,11 +174,21 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
       ) : (
         <div className="flex items-start gap-3">
           <div className="relative w-20 h-32 shrink-0 rounded-lg overflow-hidden bg-slate-950">
-            <img src={foto} alt="Prévia do fundo" className="w-full h-full object-cover" />
-            <span className="absolute inset-0" style={{ background: `rgba(2,6,23,${escuro / 100})` }} />
+            <img src={foto} alt="Prévia do fundo" className="w-full h-full object-cover" style={efeito.imagem} />
+            <span className="absolute inset-0" style={efeito.camada} />
           </div>
-          <div className="flex flex-col gap-2.5 min-w-0">
+          <div className="flex flex-col gap-2 min-w-0">
             <MiniSlider rotulo="Escurecer" valor={escuro} min={0} max={90} unidade="%" onChange={(v) => setCampo(`${prefixo}Escuro`, v)} />
+            <Segmentos rotulo="Degradê" opcoes={TIPOS_DEGRADE} valor={tipo} onChange={(v) => setCampo(`${prefixo}Tipo`, v)} />
+            {tipo === 'linear' && <Segmentos rotulo="Direção" opcoes={DIRECOES_DEGRADE} valor={config[`${prefixo}Direcao`] || 'bottom'} onChange={(v) => setCampo(`${prefixo}Direcao`, v)} />}
+            {tipo !== 'nenhum' && <MiniSlider rotulo="Transparência" valor={Number(config[`${prefixo}Suave`] ?? 50)} min={5} max={100} unidade="%" onChange={(v) => setCampo(`${prefixo}Suave`, v)} />}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Cor do degradê">
+              {CORES_DEGRADE.map((c) => (
+                <button key={c.id} type="button" title={c.label} aria-label={c.label} aria-pressed={corSel === c.id} onClick={() => setCampo(`${prefixo}Cor`, c.id)}
+                  className={`w-7 h-7 rounded-full transition ${corSel === c.id ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800' : 'hover:scale-110'} motion-reduce:transition-none`}
+                  style={{ background: c.id === 'nenhuma' ? 'repeating-conic-gradient(#475569 0% 25%, #1e293b 0% 50%) 50% / 8px 8px' : `linear-gradient(135deg, ${c.de.replace(/,[\d.]+\)$/, ',1)')}, ${c.ate.replace(/,[\d.]+\)$/, ',1)')})` }} />
+              ))}
+            </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => entrada.current?.click()} disabled={ocupado} className="min-h-[32px] px-3 rounded-lg text-[11px] font-semibold bg-slate-700/60 hover:bg-slate-700 text-slate-100 disabled:opacity-60 transition">{ocupado ? 'Preparando…' : 'Trocar imagem'}</button>
               <button type="button" onClick={() => setCampo(prefixo, '')} className="texto-lixeira" title="Remover a imagem" aria-label="Remover a imagem"><Trash2 className="w-[14px] h-[14px]" /></button>

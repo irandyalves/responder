@@ -27,6 +27,7 @@ import {
 import confetti from 'canvas-confetti';
 import IconeEspera from './IconeEspera';
 import EscalaVisual, { ESCALA_COM_VALOR_INICIAL, instrucaoDaEscala } from './EscalaVisual';
+import { estiloFundo } from '../utils/fundo';
 import { 
   registrarPresenca, 
   escutarTituloEvento, 
@@ -1280,8 +1281,8 @@ export default function MobileForm({ preview = false }) {
         {/* Imagem de fundo escolhida no editor, com escurecimento */}
         {questionsConfig.esperaFundo && (
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <img src={questionsConfig.esperaFundo} alt="" className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: `rgba(2,6,23,${Number(questionsConfig.esperaFundoEscuro ?? 50) / 100})` }} />
+            <img src={questionsConfig.esperaFundo} alt="" className="w-full h-full object-cover" style={estiloFundo(questionsConfig, 'esperaFundo').imagem} />
+            <div className="absolute inset-0" style={estiloFundo(questionsConfig, 'esperaFundo').camada} />
           </div>
         )}
         {/* Luzes decorativas de fundo */}

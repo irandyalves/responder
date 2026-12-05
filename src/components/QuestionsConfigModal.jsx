@@ -1690,7 +1690,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
               {activeTab === 'inicio' && (
                 <div className="painel-tela">
                   <TopoPainel titulo="Boas-vindas" slot={setSlotAcoes} />
-                  <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start">
+                  <div className="grid gap-3 grid-cols-1 sm:grid-cols-[13fr_7fr] items-start">
                   <FundoImagem config={config} setCampo={setCampo} prefixo="esperaFundo" />
                   <Secao titulo="Ícone animado">
                     <div className="flex flex-wrap gap-1">
