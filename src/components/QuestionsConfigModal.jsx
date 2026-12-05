@@ -713,9 +713,17 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
   // Efeitos de um botão: os mesmos dos cards, mais cores, linha, altura e cantos
   const EfeitosBotao = ({ titulo, descricao, ler, gravar, alturaPadrao, alturaMax, raioPadrao, espessuraPadrao = 1, fontePadrao, comLargura, semLado = false, topo = null }) => {
     const efeito = ler('Efeito') || 'nenhum';
+    // topo como função: recebe Altura e Cantos para pôr na primeira linha
+    const tamanhosNoTopo = typeof topo === 'function';
+    const tamanhos = (
+      <>
+        <MiniSlider rotulo="Altura" curto valor={ler('Altura') ?? alturaPadrao} min={28} max={alturaMax} onChange={(v) => gravar('Altura', v)} />
+        <MiniSlider rotulo="Cantos" curto valor={ler('Raio') ?? raioPadrao} min={0} max={40} onChange={(v) => gravar('Raio', v)} />
+      </>
+    );
     return (
       <Secao titulo={titulo} descricao={descricao}>
-        {topo}
+        {tamanhosNoTopo ? topo(tamanhos) : topo}
         <BarraFormato>
           <SeletorFonte rotulo="" valor={ler('Familia')} onChange={(v) => gravar('Familia', v)} />
           {fontePadrao && <MiniSlider rotulo="Tamanho do texto" icone="tamanho" valor={ler('Fonte') ?? fontePadrao} min={11} max={32} onChange={(v) => gravar('Fonte', v)} />}
@@ -728,8 +736,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
           {efeito !== 'nenhum' && <MiniSlider rotulo="Intensidade" curto min={1} max={10} unidade="" valor={ler('Profundidade') || 5} onChange={(v) => gravar('Profundidade', v)} />}
           <span className="w-px h-4 bg-slate-700 mx-1.5" aria-hidden="true" />
           {comLargura && <MiniSlider rotulo="Largura" curto valor={ler('Largura') ?? 100} min={40} max={100} passo={5} unidade="%" onChange={(v) => gravar('Largura', v)} />}
-          <MiniSlider rotulo="Altura" curto valor={ler('Altura') ?? alturaPadrao} min={28} max={alturaMax} onChange={(v) => gravar('Altura', v)} />
-          <MiniSlider rotulo="Cantos" curto valor={ler('Raio') ?? raioPadrao} min={0} max={40} onChange={(v) => gravar('Raio', v)} />
+          {!tamanhosNoTopo && tamanhos}
         </BarraFormato>
       </Secao>
     );
@@ -1889,7 +1896,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   )}
                   {config.mostrarBotaoComecar !== false && EfeitosBotao({
                     titulo: 'Botão Começar',
-                    topo: (
+                    topo: (tamanhos) => (
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <div className="w-[190px]">
                           <Campo valor={config.pergunta1BotaoComecarTexto ?? 'COMEÇAR'} onChange={(v) => setCampo('pergunta1BotaoComecarTexto', v)} placeholder="Texto do botão" />
@@ -1904,6 +1911,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                         {(config.comecarPosicao || 'rodape') !== 'rodape' && (
                           <MiniSlider rotulo="Subir/descer" icone="espaco" valor={Number(config.comecarDeslocar) || 0} min={-200} max={200} passo={5} onChange={(v) => setCampo('comecarDeslocar', v)} />
                         )}
+                        {tamanhos}
                       </div>
                     ),
                     ler: (k) => config[`comecar${k}`],
