@@ -189,7 +189,7 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
             {tipo === 'linear' && <Segmentos rotulo="Direção" opcoes={DIRECOES_DEGRADE} valor={config[`${prefixo}Direcao`] || 'bottom'} onChange={(v) => setCampo(`${prefixo}Direcao`, v)} />}
             {tipo !== 'nenhum' && <MiniSlider rotulo="Transparência" valor={Number(config[`${prefixo}Suave`] ?? 50)} min={5} max={100} unidade="%" onChange={(v) => setCampo(`${prefixo}Suave`, v)} />}
           </div>
-          <div className="grid grid-cols-2 gap-1.5 shrink-0" role="group" aria-label="Cor do degradê">
+          <div className="grid grid-cols-4 gap-1.5 shrink-0" role="group" aria-label="Cor do degradê">
               {CORES_DEGRADE.map((c) => (
                 <button key={c.id} type="button" title={c.label} aria-label={c.label} aria-pressed={corSel === c.id} onClick={() => setCampo(`${prefixo}Cor`, c.id)}
                   className={`w-7 h-7 rounded-full transition ${corSel === c.id ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800' : 'hover:scale-110'} motion-reduce:transition-none`}
