@@ -62,6 +62,7 @@ import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagi
 import LinhasPergunta from './LinhasPergunta';
 import LogoCapa, { EnviarImagem, FundoImagem } from './LogoCapa';
 import { IconeGmail, IconeWhatsApp } from './IconesMarca';
+import { TEXTOS_CONTATO, ordemContato, textoContato } from '../utils/contato';
 import useDesfazer from '../utils/useDesfazer';
 import IconeEspera, { ANIMACOES_IMAGEM, ICONES_ESPERA } from './IconeEspera';
 import PreviewCelular from './PreviewCelular';
@@ -90,7 +91,7 @@ export const TIPOS_PERGUNTA = [
   { id: 'data', label: '📅 Data (Calendário)', short: 'Data', desc: 'Seletor de data dia/mês/ano' },
   { id: 'hora', label: '⏰ Hora (Relógio)', short: 'Hora', desc: 'Seletor de horário (hora:minuto)' },
   { id: 'whatsapp', label: '💬 WhatsApp (contato e grupo)', short: 'WhatsApp', desc: 'SIM/NÃO para deixar o número; convite opcional para o grupo' },
-  { id: 'email', label: '✉️ E-mail (contato)', short: 'Gmail', desc: 'SIM/NÃO para deixar o e-mail de contato' }
+  { id: 'email', label: '✉️ E-mail (contato)', short: 'Email', desc: 'SIM/NÃO para deixar o e-mail de contato' }
 ];
 
 // Textos iniciais das perguntas de contato
@@ -139,7 +140,7 @@ const GRUPOS_RESPOSTA = [
   { grupo: 'Texto', tipos: [['texto_curto', 'Texto curto'], ['texto', 'Texto longo']] },
   { grupo: 'Nota', tipos: [['slider', 'Escala'], ['rating', 'Estrelas'], ['grade', 'Grade']] },
   { grupo: 'Data', tipos: [['data', 'Data'], ['hora', 'Hora']] },
-  { grupo: 'Contato', tipos: [['whatsapp', 'WhatsApp', IconeWhatsApp], ['email', 'Gmail', IconeGmail]] }
+  { grupo: 'Contato', tipos: [['whatsapp', 'WhatsApp', IconeWhatsApp], ['email', 'Email', IconeGmail]] }
 ];
 
 // configurar(id): conteúdo da gaveta de ajustes do tipo escolhido (null = sem engrenagem)
@@ -2412,7 +2413,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                 const temEfeitos = telaAlvo.tipo === 'grade' || propria;
                 const temAparencia = ehCards && cardsAtivos.length > 0 && temLista;
                 // Data, hora e estrelas não têm nada para ajustar no campo
-                const semCampo = ['data', 'hora', 'rating'].includes(telaAlvo.tipo);
+                const semCampo = ['data', 'hora', 'rating', 'whatsapp', 'email'].includes(telaAlvo.tipo);
                 // Pergunta sozinha na página: título e resposta/opções na mesma sub-aba
                 const juntos = !temLista;
                 const CompTitulo = juntos ? LinhasPergunta : EstiloLinhasTitulo;
@@ -2790,29 +2791,54 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             }) : null)}
                           />
                         )}
-                        {(telaAlvo.tipo === 'whatsapp' || telaAlvo.tipo === 'email') && (
-                          <Secao titulo={telaAlvo.tipo === 'whatsapp' ? 'Contato por WhatsApp' : 'Contato por e-mail'}>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                              <div className="w-[90px]"><Campo valor={telaAlvo.textoSim ?? 'SIM'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'textoSim', v)} placeholder="SIM" /></div>
-                              <div className="w-[90px]"><Campo valor={telaAlvo.textoNao ?? 'NÃO'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'textoNao', v)} placeholder="NÃO" /></div>
-                              <div className="w-[190px]"><Campo valor={telaAlvo.placeholder ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'placeholder', v)} placeholder="Exemplo no campo" /></div>
-                              <div><Chave rotulo="Lembrar no aparelho" descricao="Na próxima vez o campo já vem preenchido no celular da pessoa" valor={telaAlvo.lembrar !== false} onChange={(v) => handleUpdateTelaProp(extraIndex, 'lembrar', v)} /></div>
+                        {(telaAlvo.tipo === 'whatsapp' || telaAlvo.tipo === 'email') && (() => {
+                          const ehZap = telaAlvo.tipo === 'whatsapp';
+                          const set = (k) => (v) => handleUpdateTelaProp(extraIndex, k, v);
+                          const campoMini = (k, padrao, larg, ph) => <input type="text" aria-label={ph} value={telaAlvo[k] ?? padrao} placeholder={ph} onChange={(e) => set(k)(e.target.value)} className={`texto-campo ${larg}`} />;
+                          const linhaTexto = (k) => {
+                            const d = TEXTOS_CONTATO[k];
+                            return {
+                              chave: k, rotulo: d.rotulo, texto: textoContato(telaAlvo, k), onTexto: set(k),
+                              fixa: k === 'grupoPergunta', removivel: k !== 'grupoPergunta',
+                              tamanho: telaAlvo[`${k}Tamanho`] || d.tamanho, min: 9, max: 32, onTamanho: set(`${k}Tamanho`),
+                              cor: telaAlvo[`${k}Cor`] || d.cor, onCor: set(`${k}Cor`),
+                              bold: telaAlvo[`${k}Bold`] ?? d.bold, onBold: set(`${k}Bold`),
+                              caixa: telaAlvo[`${k}Caixa`], onCaixa: set(`${k}Caixa`),
+                              alinhamento: telaAlvo[`${k}Alinhamento`] || 'center', onAlinhamento: set(`${k}Alinhamento`),
+                              ...fonteBordaLinha((s) => telaAlvo[`${k}${s}`], (s, v) => handleUpdateTelaProp(extraIndex, `${k}${s}`, v)),
+                              ...(k === 'grupoNome' ? { placeholder: 'Adventistas Asa Norte' } : {})
+                            };
+                          };
+                          const linhas = ordemContato(telaAlvo).map((k) => {
+                            if (k === 'botoes') return {
+                              chave: k, rotulo: ehZap ? 'WhatsApp' : 'E-mail', fixa: true, removivel: false, semBarra: true,
+                              corpo: <>{campoMini('textoSim', 'SIM', 'max-w-[80px]', 'SIM')}{campoMini('textoNao', 'NÃO', 'max-w-[80px]', 'NÃO')}{campoMini('placeholder', '', '', 'Exemplo no campo')}</>
+                            };
+                            if (k === 'grupoBotoes') {
+                              const link = String(telaAlvo.grupoLink || '').trim();
+                              return {
+                                chave: k, rotulo: 'Convite', fixa: true, removivel: false, semBarra: true,
+                                corpo: campoMini('grupoLink', '', '', 'Link chat.whatsapp.com/… ou número do responsável'),
+                                abaixo: <p className="texto-abaixo text-[11px] text-slate-400">{/^(https?:\/\/|chat\.whatsapp\.com)/i.test(link) ? 'Link: o WhatsApp abre direto em “Entrar no grupo”.' : link.replace(/\D/g, '').length >= 10 ? 'Número: abre conversa com o responsável com a mensagem pronta pedindo para entrar.' : 'Cole o link de convite do grupo ou digite o número do responsável.'}</p>
+                              };
+                            }
+                            return linhaTexto(k);
+                          });
+                          return (
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <Chave rotulo="Lembrar no aparelho" descricao="Na próxima vez o campo já vem preenchido no celular da pessoa" valor={telaAlvo.lembrar !== false} onChange={set('lembrar')} />
+                                {ehZap && <Chave rotulo="Convidar para o grupo do WhatsApp" descricao="Quem tocar SIM abre o WhatsApp no convite do grupo ao finalizar" valor={Boolean(telaAlvo.grupoAtivo)} onChange={set('grupoAtivo')} />}
+                              </div>
+                              <LinhasPergunta
+                                key={`contato_${telaAlvo.id || extraIndex}`}
+                                cabecalho={<span className="text-xs font-semibold text-amber-200">{ehZap ? 'Contato por WhatsApp' : 'Contato por e-mail'}</span>}
+                                onOrdem={set('contatoOrdem')}
+                                linhas={linhas}
+                              />
                             </div>
-                            {telaAlvo.tipo === 'whatsapp' && (
-                              <>
-                                <div><Chave rotulo="Convidar para o grupo do WhatsApp" descricao="Pergunta extra: quem tocar SIM abre o WhatsApp no convite do grupo ao finalizar" valor={Boolean(telaAlvo.grupoAtivo)} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoAtivo', v)} /></div>
-                                {telaAlvo.grupoAtivo && (
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <Campo rotulo="Pergunta" valor={telaAlvo.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoPergunta', v)} />
-                                    <Campo rotulo="Nome do grupo" valor={telaAlvo.grupoNome ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoNome', v)} placeholder="Adventistas Asa Norte" />
-                                    <Campo rotulo="Link de convite (chat.whatsapp.com/…) ou número do responsável" valor={telaAlvo.grupoLink ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoLink', v)} placeholder="https://chat.whatsapp.com/... ou (61) 99999-9999" />
-                                    <p className="text-[11px] text-slate-400 self-end pb-1.5">{/^https?:\/\//i.test(String(telaAlvo.grupoLink || '').trim()) ? 'Link: o WhatsApp abre direto em “Entrar no grupo”.' : String(telaAlvo.grupoLink || '').replace(/\D/g, '').length >= 10 ? 'Número: abre conversa com o responsável com a mensagem pronta pedindo para entrar.' : 'Cole o link de convite do grupo ou digite o número do responsável.'}</p>
-                                  </div>
-                                )}
-                              </>
-                            )}
-                          </Secao>
-                        )}
+                          );
+                        })()}
                         {extraIndex > 0 && TIPOS_CAMPO_PAGINA.includes(telaAlvo.tipo) && TIPOS_CAMPO_PAGINA.includes((config.telasExtras || [])[extraIndex - 1]?.tipo) && (
                           <Secao>
                             <Chave

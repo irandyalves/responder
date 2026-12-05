@@ -49,7 +49,7 @@ import BotaoSoEu, { DivisorQtd } from './BotaoSoEu';
 import { paginaDe, temTituloPagina } from '../utils/pagina';
 import TelaFinal, { IconeFinalFora } from './TelaFinal';
 import { atributosCampo, ehContato, erroDeFormato, formatoDe, mascaraTelefone, mensagemFalta, usaMaiusculas, valorGravado } from '../utils/campoTexto';
-import { guardarContato, guardarLinkGrupo, lerContatoGuardado, lerLinkGrupo, linkDoGrupo } from '../utils/contato';
+import { TEXTOS_CONTATO, guardarContato, guardarLinkGrupo, lerContatoGuardado, lerLinkGrupo, linkDoGrupo, ordemContato, textoContato } from '../utils/contato';
 import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import { camposDoTexto, exemploDe, linhasFinais } from '../utils/telaFinal';
 import { carregarFonteTema, classeTema } from '../utils/temas';
@@ -1884,13 +1884,24 @@ export default function MobileForm({ preview = false }) {
                         <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} className={botao(valor === nao, 'bg-slate-100 border-white text-slate-900')}>{tela.textoNao || 'NÃO'}</button>
                       </div>
                     );
-                    return (
-                      <div className="space-y-4">
-                        <SimNao valor={quer} onEscolher={escolher} />
-                        {quer === 'sim' && (
-                          <div className="space-y-1.5 fade-in">
-                            <div className="relative">
-                              <Marca className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2" />
+                    const textoParte = (k) => {
+                      const d = TEXTOS_CONTATO[k];
+                      const t = textoContato(tela, k);
+                      if (!String(t).trim()) return null;
+                      const cls = `${getAlinhamentoClass(tela[`${k}Alinhamento`] || 'center')} ${(tela[`${k}Bold`] ?? d.bold) ? 'font-bold' : ''} ${caixaAlta(tela[`${k}Caixa`])} leading-snug ${getCorTextoLinhaClass(tela[`${k}Cor`] || d.cor, 'text-white')}`;
+                      return (
+                        <p key={k} style={{ fontSize: `${tela[`${k}Tamanho`] || d.tamanho}px`, ...fonteEBorda(tela, k, false) }} className={cls}>
+                          {k === 'grupoNome' && <IconeWhatsApp className="inline-block w-[1.1em] h-[1.1em] mr-1.5 -mt-0.5 align-middle" />}{t}
+                        </p>
+                      );
+                    };
+                    const partes = {
+                      botoes: () => (
+                        <div key="botoes" className="space-y-1.5">
+                          <SimNao valor={quer} onEscolher={escolher} />
+                          {quer === 'sim' && (
+                            <div className="relative fade-in pt-2">
+                              <Marca className="w-5 h-5 absolute left-4 top-1/2 translate-y-[calc(-50%+4px)]" />
                               <input
                                 {...atributosCampo(tela)}
                                 autoFocus={!valAtual}
@@ -1911,19 +1922,19 @@ export default function MobileForm({ preview = false }) {
                                 className={`t-campo w-full bg-slate-950 border ${bordaCampo} focus:border-amber-400 rounded-2xl py-4 pl-12 pr-4 text-base text-white placeholder-slate-500 focus:outline-none transition shadow-inner`}
                               />
                             </div>
-                            <p className="text-[11px] text-slate-400 text-left px-1">{valAtual ? 'Confira se está certo. ' : 'Toque no campo: o teclado sugere o seu. '}Usaremos só para contato da igreja.</p>
-                          </div>
-                        )}
-                        {ehZap && tela.grupoAtivo && (
-                          <div className="space-y-3 pt-4 border-t border-slate-800/60">
-                            <p className="text-sm font-semibold text-white leading-snug">
-                              {tela.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'}
-                              {tela.grupoNome && <span className="flex items-center justify-center gap-1.5 mt-1 text-emerald-300"><IconeWhatsApp className="w-4 h-4" />{tela.grupoNome}</span>}
-                            </p>
-                            <SimNao valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
-                            {grupo === 'Sim' && <p className="text-[11px] text-emerald-300/90">Ao finalizar, o WhatsApp abre para você entrar no grupo.</p>}
-                          </div>
-                        )}
+                          )}
+                        </div>
+                      ),
+                      grupoBotoes: () => (
+                        <div key="grupoBotoes" className="space-y-1.5">
+                          <SimNao valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
+                          {grupo === 'Sim' && <p className="text-[11px] text-emerald-300/90">Ao finalizar, o WhatsApp abre para você entrar no grupo.</p>}
+                        </div>
+                      )
+                    };
+                    return (
+                      <div className="space-y-3">
+                        {ordemContato(tela).map((k) => (partes[k] ? partes[k]() : textoParte(k)))}
                       </div>
                     );
                   })()}
