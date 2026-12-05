@@ -1890,12 +1890,12 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                     })()}
                   />
                   {config.mostrarBotaoComecar === false && (
-                    <Secao titulo="Botão Começar">
+                    <Secao>
                       <Chave rotulo="Mostrar botão de começar" descricao="Desligado, o participante cai direto na Tela 1." valor={false} onChange={(v) => setCampo('mostrarBotaoComecar', v)} />
                     </Secao>
                   )}
                   {config.mostrarBotaoComecar !== false && EfeitosBotao({
-                    titulo: 'Botão Começar',
+                    titulo: null,
                     topo: (tamanhos) => (
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <div className="w-[190px]">
