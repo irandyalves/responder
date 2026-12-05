@@ -200,7 +200,8 @@ export function consolidar(presencas = [], config = null) {
       } else if (r.telaId === 'p1') {
         return; // a Tela 1 vem de comoChegou
       } else {
-        const dono = ids.has(r.telaId) ? r.telaId : !r.telaId ? porRotulo[rotulo] : null;
+        const grupoDe = String(r.telaId || '').endsWith('__grupo') && ids.has(r.telaId.slice(0, -7)) ? r.telaId : null;
+        const dono = grupoDe || (ids.has(r.telaId) ? r.telaId : !r.telaId ? porRotulo[rotulo] : null);
         if (dono) { (principais[dono] = principais[dono] || []).push(entrada); return; }
       }
       if (!orfas.has(rotulo)) orfas.set(rotulo, []);
@@ -242,6 +243,11 @@ export function consolidar(presencas = [], config = null) {
     else if (tipo === 'data' || tipo === 'hora') perguntas.push(montar(base, 'valor', entradas));
     else perguntas.push({ ...montar(base, 'texto', entradas), pessoal: ehDadoPessoal(t, base.titulo) });
     addGavetas(t.id, t.opcoes);
+    // WhatsApp: quem quer entrar no grupo
+    const doGrupo = principais[`${t.id}__grupo`] || [];
+    if (t.tipo === 'whatsapp' && (t.grupoAtivo || doGrupo.length)) {
+      perguntas.push(montar({ id: `${t.id}__grupo`, titulo: limpar(t.grupoPergunta || 'Gostaria de entrar no nosso grupo?'), detalhe: limpar(t.grupoNome), filha: true }, 'escolha', doGrupo, { nomes: ['Sim', 'Não'] }));
+    }
   });
 
   [...orfas].forEach(([rotulo, entradas], i) => {

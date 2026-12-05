@@ -48,7 +48,9 @@ import BarraProgresso from './BarraProgresso';
 import BotaoSoEu, { DivisorQtd } from './BotaoSoEu';
 import { paginaDe, temTituloPagina } from '../utils/pagina';
 import TelaFinal, { IconeFinalFora } from './TelaFinal';
-import { atributosCampo, erroDeFormato, mascaraTelefone, mensagemFalta, usaMaiusculas, valorGravado } from '../utils/campoTexto';
+import { atributosCampo, ehContato, erroDeFormato, formatoDe, mascaraTelefone, mensagemFalta, usaMaiusculas, valorGravado } from '../utils/campoTexto';
+import { guardarContato, guardarLinkGrupo, lerContatoGuardado, lerLinkGrupo, linkDoGrupo } from '../utils/contato';
+import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import { camposDoTexto, exemploDe, linhasFinais } from '../utils/telaFinal';
 import { carregarFonteTema, classeTema } from '../utils/temas';
 import { carregarFontes, fontesEmUso } from '../utils/fontes';
@@ -442,6 +444,7 @@ export default function MobileForm({ preview = false }) {
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState('');
   const [envioPendente, setEnvioPendente] = useState(false);
+  const [linkGrupo, setLinkGrupo] = useState(() => lerLinkGrupo(activeEventId));
   // "+10": abre um seletor para informar o número exato (antes gravava só 10)
   const [qtdGrande, setQtdGrande] = useState(null);
   const enviandoRef = useRef(false);
@@ -791,7 +794,7 @@ export default function MobileForm({ preview = false }) {
   const efeitoClique = (chave) => (clicado === chave ? 'efeito-clique ring-2 ring-emerald-400 shadow-[0_0_26px_rgba(16,185,129,0.65)]' : '');
 
   // ---------- páginas com várias perguntas ----------
-  const TIPOS_CAMPO = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade'];
+  const TIPOS_CAMPO = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'];
   const ehTelaCampo = (t) => Boolean(t) && TIPOS_CAMPO.includes(t.tipo);
   // Texto longo seguido de texto longo fica na mesma página por padrão; outros tipos só se marcado no editor
   const continuaNaMesmaPagina = (anterior, atual) => {
@@ -1117,8 +1120,15 @@ export default function MobileForm({ preview = false }) {
     telasExtrasAtivas.forEach((tela, i) => {
       const titulo = tela.titulo || [tela.titulo1, tela.titulo2].filter(Boolean).join(' ') || `Tela ${i + 2}`;
       const rotulo = rotuloUnico(titulo);
-      const isCards = !['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade'].includes(tela.tipo);
-      const valor = isCards ? extras[tela.id] : textos[tela.id];
+      const isCards = !['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'].includes(tela.tipo);
+      const quer = textos[`${tela.id}__quer`];
+      const valor = isCards ? extras[tela.id] : ehContato(tela) && quer !== 'sim' ? '' : textos[tela.id];
+      if (ehContato(tela) && quer === 'sim' && tela.lembrar !== false) guardarContato(tela.tipo, valorGravado(tela, valor || ''));
+      if (ehContato(tela) && tela.grupoAtivo && temValor(textos[`${tela.id}__grupo`])) {
+        const r = rotuloUnico(`${tela.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'}${tela.grupoNome ? ` (${tela.grupoNome})` : ''}`);
+        textoRespostas[r] = textos[`${tela.id}__grupo`];
+        respostas.push({ telaId: `${tela.id}__grupo`, pergunta: r, resposta: textos[`${tela.id}__grupo`] });
+      }
       if (temValor(valor)) {
         if (isCards) respostasExtras[rotulo] = textoResposta(valor);
         else textoRespostas[rotulo] = textoResposta(valor);
@@ -1169,7 +1179,13 @@ export default function MobileForm({ preview = false }) {
       const resultado = await registrarPresenca(registro);
       // Só trava o celular DEPOIS que a resposta foi aceita (ou ficou guardada para envio automático)
       setEnvioPendente(Boolean(resultado?.pendente));
+      const telaGrupo = telasExtrasAtivas.find((t) => t.tipo === 'whatsapp' && t.grupoAtivo && textosRef.current[`${t.id}__grupo`] === 'Sim');
+      const urlGrupo = telaGrupo ? linkDoGrupo(telaGrupo) : '';
+      guardarLinkGrupo(activeEventId, urlGrupo);
+      setLinkGrupo(urlGrupo);
       travarDispositivo();
+      // com a resposta já gravada, abre o WhatsApp da pessoa no convite (se ficou pendente, a página precisa ficar aberta)
+      if (urlGrupo && !resultado?.pendente) setTimeout(() => { window.location.href = urlGrupo; }, 1400);
       try {
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.5 } });
       } catch (e) {}
@@ -1260,6 +1276,11 @@ export default function MobileForm({ preview = false }) {
           <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <TelaFinal config={questionsConfig} valorDe={valorNoFinal}>
+            {linkGrupo && !preview && (
+              <a href={linkGrupo} className="mt-4 inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-[#25D366] text-slate-950 font-bold text-sm hover:brightness-110 transition">
+                <IconeWhatsApp className="w-5 h-5 [&_path:first-child]:fill-slate-950" /> Entrar no grupo
+              </a>
+            )}
             {envioPendente && (
               <p className="text-[11px] text-amber-300/90 pt-3">
                 Internet lenta: sua resposta foi guardada e será enviada automaticamente. Mantenha esta página aberta por alguns instantes.
@@ -1782,7 +1803,7 @@ export default function MobileForm({ preview = false }) {
           const valAtual = dissertativaTextos[valKey] ?? '';
 
           // 1. TEXTO LONGO, TEXTO CURTO, DATA, HORA, SLIDER, RATING, DROPDOWN, RADIO, CHECKBOX, GRADE
-          if (['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade'].includes(tela.tipo)) {
+          if (['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'].includes(tela.tipo)) {
             // Várias perguntas de campo longo: os campos dividem a altura da tela para caber tudo na mesma página
             const cabeTudo = grupo.length > 1 && grupo.every((t) => t.tipo === 'texto');
             const renderCampoTela = (tela, mostrarTitulo, primeira) => {
@@ -1844,6 +1865,68 @@ export default function MobileForm({ preview = false }) {
                       className={`${usaMaiusculas(tela) ? 'uppercase placeholder:normal-case' : ''} t-campo w-full bg-slate-950 border ${bordaCampo} focus:border-amber-400 rounded-2xl p-4 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none transition shadow-inner`}
                     />
                   )}
+
+                  {ehContato(tela) && (() => {
+                    const quer = dissertativaTextos[`${valKey}__quer`] || '';
+                    const grupo = dissertativaTextos[`${valKey}__grupo`] || '';
+                    const ehZap = tela.tipo === 'whatsapp';
+                    const Marca = ehZap ? IconeWhatsApp : IconeGmail;
+                    const escolher = (v) => setTextos((prev) => {
+                      const n = { ...prev, [`${valKey}__quer`]: v };
+                      if (v === 'nao') n[valKey] = ''; // não é não: nada fica gravado
+                      else if (!prev[valKey] && tela.lembrar !== false) n[valKey] = lerContatoGuardado(tela.tipo);
+                      return n;
+                    });
+                    const botao = (ativo, cor) => `t-card min-h-[52px] rounded-2xl border text-sm font-bold transition active:scale-[0.98] motion-reduce:transition-none ${ativo ? cor : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'}`;
+                    const SimNao = ({ valor, onEscolher, sim = 'sim', nao = 'nao' }) => (
+                      <div className="grid grid-cols-2 gap-3" role="group">
+                        <button type="button" aria-pressed={valor === sim} onClick={() => onEscolher(sim)} className={botao(valor === sim, 'bg-emerald-500 border-emerald-400 text-slate-950')}>{tela.textoSim || 'SIM'}</button>
+                        <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} className={botao(valor === nao, 'bg-slate-100 border-white text-slate-900')}>{tela.textoNao || 'NÃO'}</button>
+                      </div>
+                    );
+                    return (
+                      <div className="space-y-4">
+                        <SimNao valor={quer} onEscolher={escolher} />
+                        {quer === 'sim' && (
+                          <div className="space-y-1.5 fade-in">
+                            <div className="relative">
+                              <Marca className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2" />
+                              <input
+                                {...atributosCampo(tela)}
+                                autoFocus={!valAtual}
+                                value={valAtual}
+                                aria-label={ehZap ? 'Seu número de WhatsApp' : 'Seu e-mail'}
+                                aria-invalid={Boolean(erroCampo)}
+                                aria-describedby={erroCampo ? `erro_${tela.id}` : undefined}
+                                onChange={(e) => {
+                                  const el = e.currentTarget;
+                                  const noFim = el.selectionStart === el.value.length;
+                                  const apagando = el.value.length < String(valAtual).length;
+                                  const v = formatoDe(tela) === 'telefone' && noFim && !apagando ? mascaraTelefone(el.value) : el.value;
+                                  setTextos((prev) => ({ ...prev, [valKey]: v }));
+                                }}
+                                onBlur={() => setTextos((prev) => ({ ...prev, [valKey]: valorGravado(tela, prev[valKey] ?? '') }))}
+                                placeholder={tela.placeholder || (ehZap ? '(61) 99999-9999' : 'nome@gmail.com')}
+                                style={{ borderRadius: cantosCard(questionsConfig, tela) }}
+                                className={`t-campo w-full bg-slate-950 border ${bordaCampo} focus:border-amber-400 rounded-2xl py-4 pl-12 pr-4 text-base text-white placeholder-slate-500 focus:outline-none transition shadow-inner`}
+                              />
+                            </div>
+                            <p className="text-[11px] text-slate-400 text-left px-1">{valAtual ? 'Confira se está certo. ' : 'Toque no campo: o teclado sugere o seu. '}Usaremos só para contato da igreja.</p>
+                          </div>
+                        )}
+                        {ehZap && tela.grupoAtivo && (
+                          <div className="space-y-3 pt-4 border-t border-slate-800/60">
+                            <p className="text-sm font-semibold text-white leading-snug">
+                              {tela.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'}
+                              {tela.grupoNome && <span className="flex items-center justify-center gap-1.5 mt-1 text-emerald-300"><IconeWhatsApp className="w-4 h-4" />{tela.grupoNome}</span>}
+                            </p>
+                            <SimNao valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
+                            {grupo === 'Sim' && <p className="text-[11px] text-emerald-300/90">Ao finalizar, o WhatsApp abre para você entrar no grupo.</p>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {tela.tipo === 'data' && (
                     <input
@@ -2093,7 +2176,9 @@ export default function MobileForm({ preview = false }) {
 
             // Grade obrigatória só está respondida com TODOS os itens marcados
             const itensFaltando = (t) => (t.tipo !== 'grade' ? [] : (t.opcoes || []).filter((o) => o.ativo !== false).map((_, i) => i).filter((i) => !temValor(dissertativaTextos[`${t.id}__item_${i}`])));
-            const faltaResposta = (t) => Boolean(erroDeFormato(t, dissertativaTextos[t.id])) ||
+            const faltaResposta = (t) => ehContato(t)
+              ? (dissertativaTextos[`${t.id}__quer`] === 'sim' ? !temValor(dissertativaTextos[t.id]) || Boolean(erroDeFormato(t, dissertativaTextos[t.id])) : Boolean(t.obrigatorio) && !dissertativaTextos[`${t.id}__quer`])
+              : Boolean(erroDeFormato(t, dissertativaTextos[t.id])) ||
               (t.obrigatorio && (t.tipo === 'grade' ? itensFaltando(t).length > 0 : !temValor(valorFinal(t))));
             const faltaObrigatoria = grupo.some(faltaResposta);
 

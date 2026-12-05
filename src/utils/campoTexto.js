@@ -9,8 +9,12 @@ export const FORMATOS_CAMPO = [
   { id: 'telefone', label: 'Telefone', titulo: 'Qual é o seu telefone?', dica: '(61) 99999-9999' }
 ];
 export const formatoPorId = (id) => FORMATOS_CAMPO.find((f) => f.id === id) || FORMATOS_CAMPO[0];
-export const ehCampoTexto = (tela) => ['texto', 'texto_curto'].includes(tela?.tipo);
-export const usaMaiusculas = (tela) => Boolean(tela?.maiusculas) && !['email', 'telefone'].includes(tela?.formatoCampo);
+// Contato: WhatsApp grava telefone, E-mail grava e-mail (o formato vem do tipo)
+export const TIPOS_CONTATO = ['whatsapp', 'email'];
+export const ehContato = (tela) => TIPOS_CONTATO.includes(tela?.tipo);
+export const formatoDe = (tela) => (tela?.tipo === 'whatsapp' ? 'telefone' : tela?.tipo === 'email' ? 'email' : tela?.formatoCampo || '');
+export const ehCampoTexto = (tela) => ['texto', 'texto_curto', ...TIPOS_CONTATO].includes(tela?.tipo);
+export const usaMaiusculas = (tela) => Boolean(tela?.maiusculas) && !['email', 'telefone'].includes(formatoDe(tela));
 
 // (61) 99999-9999 enquanto digita. Número que começa com + (outro país) fica como foi digitado.
 export function mascaraTelefone(valor) {
@@ -27,9 +31,9 @@ export function mascaraTelefone(valor) {
 // Valor como será gravado
 export function valorGravado(tela, valor) {
   if (!ehCampoTexto(tela) || typeof valor !== 'string') return valor;
-  if (tela.formatoCampo === 'email') return valor.trim().toLowerCase();
-  if (tela.formatoCampo === 'telefone') return mascaraTelefone(valor);
-  let v = tela.formatoCampo === 'nome' ? valor.replace(/\s+/g, ' ').trim() : valor;
+  if (formatoDe(tela) === 'email') return valor.trim().toLowerCase();
+  if (formatoDe(tela) === 'telefone') return mascaraTelefone(valor);
+  let v = formatoDe(tela) === 'nome' ? valor.replace(/\s+/g, ' ').trim() : valor;
   if (usaMaiusculas(tela)) v = v.toLocaleUpperCase('pt-BR');
   return v;
 }
@@ -38,10 +42,10 @@ export function valorGravado(tela, valor) {
 export function erroDeFormato(tela, valor) {
   const v = String(valor ?? '').trim();
   if (!v || !ehCampoTexto(tela)) return '';
-  if (tela.formatoCampo === 'email') {
+  if (formatoDe(tela) === 'email') {
     return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v) && /\.[a-z]{2,}$/i.test(v) ? '' : 'Digite um e-mail válido, como nome@exemplo.com.';
   }
-  if (tela.formatoCampo === 'telefone') {
+  if (formatoDe(tela) === 'telefone') {
     const m = mascaraTelefone(v);
     const n = m.replace(/\D/g, '').length;
     return (m.startsWith('+') ? n >= 8 : n === 10 || n === 11) ? '' : 'Digite o telefone com DDD, como (61) 99999-9999.';
@@ -53,7 +57,7 @@ export function erroDeFormato(tela, valor) {
 export function mensagemFalta(tela, titulo) {
   const t = String(titulo || '').replace(/\s+/g, ' ').trim();
   const questao = t.replace(/^\s*\d{1,3}[.)]\s+/, '').split(/\s[—–-]\s/).pop().replace(/[\s:*?.]+$/, '').trim();
-  const formato = tela?.formatoCampo || (ehDadoPessoal(tela, questao) ? (/e-?mail/i.test(questao) ? 'email' : /telefone|celular|whats/i.test(questao) ? 'telefone' : /nome/i.test(questao) ? 'nome' : '') : '');
+  const formato = formatoDe(tela) || (ehDadoPessoal(tela, questao) ? (/e-?mail/i.test(questao) ? 'email' : /telefone|celular|whats/i.test(questao) ? 'telefone' : /nome/i.test(questao) ? 'nome' : '') : '');
   if (formato === 'nome') return 'Por favor, preencha o nome.';
   if (formato === 'email') return 'Por favor, preencha o e-mail.';
   if (formato === 'telefone') return 'Por favor, preencha o telefone.';
@@ -63,9 +67,9 @@ export function mensagemFalta(tela, titulo) {
 
 // Atributos do campo no celular: teclado certo e preenchimento automático do aparelho
 export function atributosCampo(tela) {
-  if (tela.formatoCampo === 'email') return { type: 'text', inputMode: 'email', autoComplete: 'email', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false };
-  if (tela.formatoCampo === 'telefone') return { type: 'tel', inputMode: 'tel', autoComplete: 'tel' };
-  if (tela.formatoCampo === 'nome') return { type: 'text', autoComplete: 'name', autoCapitalize: usaMaiusculas(tela) ? 'characters' : 'words', spellCheck: false };
+  if (formatoDe(tela) === 'email') return { type: 'text', inputMode: 'email', autoComplete: 'email', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false };
+  if (formatoDe(tela) === 'telefone') return { type: 'tel', inputMode: 'tel', autoComplete: 'tel' };
+  if (formatoDe(tela) === 'nome') return { type: 'text', autoComplete: 'name', autoCapitalize: usaMaiusculas(tela) ? 'characters' : 'words', spellCheck: false };
   return { type: 'text', autoCapitalize: usaMaiusculas(tela) ? 'characters' : undefined };
 }
 
@@ -73,7 +77,7 @@ export function atributosCampo(tela) {
 const PERGUNTA_PESSOAL = /^(?:.*\b(?:seu|sua)\s+)?(?:nome(?:\s+completo)?|e-?mail(?:\s.*)?|telefone(?:\s.*)?|celular(?:\s.*)?|whats\s?app(?:\s.*)?|cpf(?:\s.*)?)\s*[?:*.]*$/i;
 export function ehDadoPessoal(tela, titulo) {
   if (!ehCampoTexto(tela)) return false;
-  if (['nome', 'email', 'telefone'].includes(tela.formatoCampo)) return true;
+  if (['nome', 'email', 'telefone'].includes(formatoDe(tela))) return true;
   const t = String(titulo || '').replace(/^\s*\d{1,3}[.)]\s+/, '').replace(/\s*\(.*\)\s*$/, '').trim();
   return PERGUNTA_PESSOAL.test(t);
 }

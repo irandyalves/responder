@@ -61,6 +61,7 @@ import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
 import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagina, semPagina, temTituloPagina, transferirPagina, tituloParaPergunta, padraoPergunta, padraoTela1, novoTitulo } from '../utils/pagina';
 import LinhasPergunta from './LinhasPergunta';
 import LogoCapa, { EnviarImagem, FundoImagem } from './LogoCapa';
+import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import useDesfazer from '../utils/useDesfazer';
 import IconeEspera, { ANIMACOES_IMAGEM, ICONES_ESPERA } from './IconeEspera';
 import PreviewCelular from './PreviewCelular';
@@ -87,8 +88,32 @@ export const TIPOS_PERGUNTA = [
   { id: 'texto_curto', label: '🔤 Texto Pequeno (Curto)', short: 'Texto Pequeno', desc: 'Campo de 1 linha (Nome, WhatsApp, Bairro, etc.)' },
   { id: 'texto', label: '📝 Campo Longo (Dissertativo)', short: 'Campo Longo', desc: 'Caixa de texto ampla para comentários e sugestões' },
   { id: 'data', label: '📅 Data (Calendário)', short: 'Data', desc: 'Seletor de data dia/mês/ano' },
-  { id: 'hora', label: '⏰ Hora (Relógio)', short: 'Hora', desc: 'Seletor de horário (hora:minuto)' }
+  { id: 'hora', label: '⏰ Hora (Relógio)', short: 'Hora', desc: 'Seletor de horário (hora:minuto)' },
+  { id: 'whatsapp', label: '💬 WhatsApp (contato e grupo)', short: 'WhatsApp', desc: 'SIM/NÃO para deixar o número; convite opcional para o grupo' },
+  { id: 'email', label: '✉️ E-mail (contato)', short: 'Gmail', desc: 'SIM/NÃO para deixar o e-mail de contato' }
 ];
+
+// Textos iniciais das perguntas de contato
+const DEFAULTS_CONTATO = {
+  whatsapp: {
+    titulo: 'Quer deixar o seu número para que entremos em contato?',
+    titulo1: 'Quer deixar o seu número',
+    titulo2: 'para que entremos em contato?',
+    subtitulo: '',
+    placeholder: '(61) 99999-9999',
+    lembrar: true,
+    opcoes: []
+  },
+  email: {
+    titulo: 'Quer deixar o seu e-mail para que entremos em contato?',
+    titulo1: 'Quer deixar o seu e-mail',
+    titulo2: 'para que entremos em contato?',
+    subtitulo: '',
+    placeholder: 'nome@gmail.com',
+    lembrar: true,
+    opcoes: []
+  }
+};
 
 // Títulos 4, 5, 6...: lista { texto, tamanho, cor }; a última linha vazia é a vaga do "Add Título"
 function linhasTitulosMais(lista, gravar) {
@@ -113,7 +138,8 @@ const GRUPOS_RESPOSTA = [
   { grupo: 'Escolha', tipos: [['cards', 'Cards'], ['radio', 'Uma opção'], ['checkbox', 'Várias opções'], ['dropdown', 'Lista']] },
   { grupo: 'Texto', tipos: [['texto_curto', 'Texto curto'], ['texto', 'Texto longo']] },
   { grupo: 'Nota', tipos: [['slider', 'Escala'], ['rating', 'Estrelas'], ['grade', 'Grade']] },
-  { grupo: 'Data', tipos: [['data', 'Data'], ['hora', 'Hora']] }
+  { grupo: 'Data', tipos: [['data', 'Data'], ['hora', 'Hora']] },
+  { grupo: 'Contato', tipos: [['whatsapp', 'WhatsApp', IconeWhatsApp], ['email', 'Gmail', IconeGmail]] }
 ];
 
 // configurar(id): conteúdo da gaveta de ajustes do tipo escolhido (null = sem engrenagem)
@@ -136,7 +162,7 @@ function TipoResposta({ valor, onChange, configurar = null, preso = false }) {
         {GRUPOS_RESPOSTA.map(({ grupo, tipos }, gi) => (
           <div key={grupo} className="flex items-center gap-1.5">
             {gi > 0 && <span className="self-stretch w-px bg-slate-600 mx-2.5" aria-hidden="true" />}
-            {tipos.map(([id, rotulo]) => {
+            {tipos.map(([id, rotulo, Icone]) => {
               const sel = valor === id;
               const comEngrenagem = sel && conteudo;
               return (
@@ -148,7 +174,7 @@ function TipoResposta({ valor, onChange, configurar = null, preso = false }) {
                     onClick={() => (sel ? (conteudo && setAberta((a) => !a)) : onChange(id))}
                     className={`h-7 text-[11px] font-semibold transition ${sel ? `${comEngrenagem ? 'pl-3 pr-1.5' : 'px-3'}` : 'px-2.5 rounded bg-slate-950/60 text-slate-300 hover:text-white hover:bg-slate-800'}`}
                   >
-                    {rotulo}
+                    {Icone ? <span className="inline-flex items-center gap-1.5"><Icone className="w-3.5 h-3.5" />{rotulo}</span> : rotulo}
                   </button>
                   {comEngrenagem && (
                     <button
@@ -591,7 +617,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
 
   // Fora do mapa das telas extras não há grupo (evita erro nas telas Acompanhantes/Fim)
   const grupoPreview = [];
-  const TIPOS_CAMPO_PAGINA = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade'];
+  const TIPOS_CAMPO_PAGINA = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'];
 
   // COPIAR / COLAR / REPLICAR FORMATAÇÃO ENTRE TELAS
   const [estiloCopiado, setEstiloCopiado] = useState(null);
@@ -1094,6 +1120,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
       handleUpdateTelaProp(extraIndex, 'linhas', novoTipo === 'texto' ? (tela.linhas > 1 ? tela.linhas : 4) : 1);
       if (!tela.placeholder) handleUpdateTelaProp(extraIndex, 'placeholder', 'Digite aqui...');
     }
+    if (DEFAULTS_CONTATO[novoTipo]) handleUpdateTelaProp(extraIndex, 'placeholder', DEFAULTS_CONTATO[novoTipo].placeholder);
   };
 
   // Tela 1 só desenha cards: outro tipo vira uma tela comum no lugar dela (título, opções e estilo vão junto)
@@ -1171,6 +1198,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
     setShowTipoNovaTelaModal(false);
 
     const defaultsByType = {
+      ...DEFAULTS_CONTATO,
       texto: {
         titulo: 'Deixe seu comentário ou sugestão:',
         titulo1: 'Deixe seu comentário',
@@ -1841,6 +1869,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                     onOrdem={(ids) => setConfig((c) => ({ ...c, capaOrdem: reordenar(ordemCapa(c), ids) }))}
                     topo={linhasCapa(config).some((l) => l.classeCaixa) && (
                       <>
+                        <LinhaEfeito rotulo="Efeito" opcoes={EFEITOS_CAPA} valor={config.capaEfeito || 'alto_relevo'} onChange={(v) => setCampo('capaEfeito', v)} intensidade={config.capaEfeito !== 'nenhum' && { valor: config.capaProfundidade || 5, onChange: (v) => setCampo('capaProfundidade', v) }} />
                         <div className="linha-efeito" title="Vale para os títulos que têm cor de fundo">
                           <MiniSlider rotulo="Largura" valor={Number(config.capaLargura) || 100} min={CAPA_LARGURA_MIN} max={100} unidade="%" onChange={(v) => setCampo('capaLargura', v)} />
                           <MiniSlider rotulo="Cantos" valor={raioCapa(config) ?? 16} min={0} max={40} onChange={(v) => setCampo('capaRaio', v)} />
@@ -1852,7 +1881,6 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             onChange={(v) => setConfig((c) => ({ ...c, ...Object.fromEntries(LINHAS_CAPA.map((l) => [`${l.id}Espaco`, v])) }))}
                           />
                         </div>
-                        <LinhaEfeito rotulo="Efeito" opcoes={EFEITOS_CAPA} valor={config.capaEfeito || 'alto_relevo'} onChange={(v) => setCampo('capaEfeito', v)} intensidade={config.capaEfeito !== 'nenhum' && { valor: config.capaProfundidade || 5, onChange: (v) => setCampo('capaProfundidade', v) }} />
                       </>
                     )}
                     linhas={(() => {
@@ -2761,6 +2789,29 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                               prefixo: 'Aparência dos cards'
                             }) : null)}
                           />
+                        )}
+                        {(telaAlvo.tipo === 'whatsapp' || telaAlvo.tipo === 'email') && (
+                          <Secao titulo={telaAlvo.tipo === 'whatsapp' ? 'Contato por WhatsApp' : 'Contato por e-mail'}>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                              <div className="w-[90px]"><Campo valor={telaAlvo.textoSim ?? 'SIM'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'textoSim', v)} placeholder="SIM" /></div>
+                              <div className="w-[90px]"><Campo valor={telaAlvo.textoNao ?? 'NÃO'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'textoNao', v)} placeholder="NÃO" /></div>
+                              <div className="w-[190px]"><Campo valor={telaAlvo.placeholder ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'placeholder', v)} placeholder="Exemplo no campo" /></div>
+                              <div><Chave rotulo="Lembrar no aparelho" descricao="Na próxima vez o campo já vem preenchido no celular da pessoa" valor={telaAlvo.lembrar !== false} onChange={(v) => handleUpdateTelaProp(extraIndex, 'lembrar', v)} /></div>
+                            </div>
+                            {telaAlvo.tipo === 'whatsapp' && (
+                              <>
+                                <div><Chave rotulo="Convidar para o grupo do WhatsApp" descricao="Pergunta extra: quem tocar SIM abre o WhatsApp no convite do grupo ao finalizar" valor={Boolean(telaAlvo.grupoAtivo)} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoAtivo', v)} /></div>
+                                {telaAlvo.grupoAtivo && (
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <Campo rotulo="Pergunta" valor={telaAlvo.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoPergunta', v)} />
+                                    <Campo rotulo="Nome do grupo" valor={telaAlvo.grupoNome ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoNome', v)} placeholder="Adventistas Asa Norte" />
+                                    <Campo rotulo="Link de convite (chat.whatsapp.com/…) ou número do responsável" valor={telaAlvo.grupoLink ?? ''} onChange={(v) => handleUpdateTelaProp(extraIndex, 'grupoLink', v)} placeholder="https://chat.whatsapp.com/... ou (61) 99999-9999" />
+                                    <p className="text-[11px] text-slate-400 self-end pb-1.5">{/^https?:\/\//i.test(String(telaAlvo.grupoLink || '').trim()) ? 'Link: o WhatsApp abre direto em “Entrar no grupo”.' : String(telaAlvo.grupoLink || '').replace(/\D/g, '').length >= 10 ? 'Número: abre conversa com o responsável com a mensagem pronta pedindo para entrar.' : 'Cole o link de convite do grupo ou digite o número do responsável.'}</p>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </Secao>
                         )}
                         {extraIndex > 0 && TIPOS_CAMPO_PAGINA.includes(telaAlvo.tipo) && TIPOS_CAMPO_PAGINA.includes((config.telasExtras || [])[extraIndex - 1]?.tipo) && (
                           <Secao>
