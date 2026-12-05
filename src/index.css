@@ -346,3 +346,11 @@ button.texto-lixeira:hover { background: rgba(239, 68, 68, .28); color: #fecaca;
 .luz-verde { --luz-fundo: #052e22; --luz-base: rgba(52,211,153,.25); --luz-cor: #34d399; --luz-pulso: brilho-verde; }
 .luz-ambar { --luz-fundo: #2d1d05; --luz-base: rgba(251,191,36,.25); --luz-cor: #fbbf24; --luz-pulso: brilho-ambar; }
 @media (prefers-reduced-motion: reduce) { .luz-giro { animation: none; } }
+
+/* Opção escolhida (Como responder, Efeito, segmentos): pílula verde em degradê e linha de luz embaixo que some nas pontas.
+   A primeira opção da fila só arredonda à direita, e a luz sai dela sumindo para a direita. */
+.opcao-sel { position: relative; background: linear-gradient(180deg, rgba(52, 211, 153, .34) 0%, rgba(5, 150, 105, .30) 55%, rgba(6, 78, 59, .55) 100%); color: #ecfdf5; border-radius: 9999px; box-shadow: inset 0 1px 0 rgba(167, 243, 208, .25), 0 0 14px -4px rgba(52, 211, 153, .55); transition: background .2s, box-shadow .2s, border-radius .2s; }
+.opcao-sel::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #6ee7b7 50%, transparent); box-shadow: 0 0 8px 1px rgba(110, 231, 183, .7); pointer-events: none; }
+.opcao-sel.opcao-primeira { border-radius: 4px 9999px 9999px 4px; }
+.opcao-sel.opcao-primeira::after { left: 0; right: 14%; background: linear-gradient(90deg, #6ee7b7, transparent); }
+@media (prefers-reduced-motion: reduce) { .opcao-sel { transition: none; } }

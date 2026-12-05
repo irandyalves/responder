@@ -162,11 +162,11 @@ function TipoResposta({ valor, onChange, configurar = null, preso = false }) {
         {GRUPOS_RESPOSTA.map(({ grupo, tipos }, gi) => (
           <div key={grupo} className="flex items-center gap-1.5">
             {gi > 0 && <span className="self-stretch w-px bg-slate-600 mx-2.5" aria-hidden="true" />}
-            {tipos.map(([id, rotulo, Icone]) => {
+            {tipos.map(([id, rotulo, Icone], ti) => {
               const sel = valor === id;
               const comEngrenagem = sel && conteudo;
               return (
-                <span key={id} className={`inline-flex items-center h-7 transition ${sel ? 'bg-slate-100 text-slate-900 rounded-md shadow' : 'rounded'} ${comEngrenagem && aberta ? 'ring-2 ring-amber-300' : ''}`}>
+                <span key={id} className={`inline-flex items-center h-7 transition ${sel ? `opcao-sel ${gi === 0 && ti === 0 ? 'opcao-primeira' : ''}` : 'rounded'} ${comEngrenagem && aberta ? 'ring-2 ring-amber-300' : ''}`}>
                   <button
                     type="button"
                     aria-pressed={sel}
@@ -183,7 +183,7 @@ function TipoResposta({ valor, onChange, configurar = null, preso = false }) {
                       aria-label={`Configurar ${rotulo}`}
                       aria-expanded={aberta}
                       onClick={() => setAberta((a) => !a)}
-                      className="h-7 pl-0.5 pr-2.5 flex items-center text-slate-600 hover:text-slate-900"
+                      className="h-7 pl-0.5 pr-2.5 flex items-center text-emerald-200 hover:text-white"
                     >
                       <Settings className={`w-3.5 h-3.5 transition-transform duration-300 ${aberta ? 'rotate-90' : ''}`} />
                     </button>

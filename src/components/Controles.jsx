@@ -104,14 +104,14 @@ export function Segmentos({ rotulo, opcoes, valor, onChange }) {
     <div className="flex items-center gap-2">
       {rotulo && <span className={ROTULO}>{rotulo}</span>}
       <div className="flex flex-wrap gap-0.5 rounded-md bg-slate-950/60 p-0.5">
-        {opcoes.map((o) => (
+        {opcoes.map((o, i) => (
           <button
             key={o.id}
             type="button"
             aria-pressed={valor === o.id}
             title={o.dica || o.label}
             onClick={() => onChange(o.id)}
-            className={`px-2 py-0.5 rounded text-[11px] transition ${valor === o.id ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
+            className={`px-2 py-0.5 text-[11px] transition ${valor === o.id ? `opcao-sel font-semibold ${i === 0 ? 'opcao-primeira' : ''}` : 'rounded text-slate-300 hover:bg-slate-800 hover:text-white'}`}
           >
             {o.conteudo || o.label}
           </button>
