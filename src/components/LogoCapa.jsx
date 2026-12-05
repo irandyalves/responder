@@ -176,23 +176,25 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
           <div className="relative w-20 h-32 shrink-0 rounded-lg overflow-hidden bg-slate-950">
             <img src={foto} alt="Prévia do fundo" className="w-full h-full object-cover" style={efeito.imagem} />
             <span className="absolute inset-0" style={efeito.camada} />
+            <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 p-1 bg-gradient-to-t from-slate-950/90 to-transparent">
+              <button type="button" onClick={() => entrada.current?.click()} disabled={ocupado} title="Trocar imagem" aria-label="Trocar imagem" className="w-7 h-7 flex items-center justify-center rounded-md bg-slate-900/80 text-slate-100 hover:bg-slate-700 disabled:opacity-60 transition">
+                {ocupado ? <Loader2 className="w-[14px] h-[14px] animate-spin" /> : <ImagePlus className="w-[14px] h-[14px]" />}
+              </button>
+              <button type="button" onClick={() => setCampo(prefixo, '')} title="Remover a imagem" aria-label="Remover a imagem" className="w-7 h-7 flex items-center justify-center rounded-md bg-slate-900/80 text-rose-400 hover:bg-rose-900/60 transition"><Trash2 className="w-[14px] h-[14px]" /></button>
+            </div>
           </div>
-          <div className="flex flex-col gap-2 min-w-0">
+          <div className="flex flex-col gap-2 min-w-0 flex-1">
             <MiniSlider rotulo="Escurecer" valor={escuro} min={0} max={90} unidade="%" onChange={(v) => setCampo(`${prefixo}Escuro`, v)} />
             <Segmentos rotulo="Degradê" opcoes={TIPOS_DEGRADE} valor={tipo} onChange={(v) => setCampo(`${prefixo}Tipo`, v)} />
             {tipo === 'linear' && <Segmentos rotulo="Direção" opcoes={DIRECOES_DEGRADE} valor={config[`${prefixo}Direcao`] || 'bottom'} onChange={(v) => setCampo(`${prefixo}Direcao`, v)} />}
             {tipo !== 'nenhum' && <MiniSlider rotulo="Transparência" valor={Number(config[`${prefixo}Suave`] ?? 50)} min={5} max={100} unidade="%" onChange={(v) => setCampo(`${prefixo}Suave`, v)} />}
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Cor do degradê">
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 shrink-0" role="group" aria-label="Cor do degradê">
               {CORES_DEGRADE.map((c) => (
                 <button key={c.id} type="button" title={c.label} aria-label={c.label} aria-pressed={corSel === c.id} onClick={() => setCampo(`${prefixo}Cor`, c.id)}
                   className={`w-7 h-7 rounded-full transition ${corSel === c.id ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800' : 'hover:scale-110'} motion-reduce:transition-none`}
                   style={{ background: c.id === 'nenhuma' ? 'repeating-conic-gradient(#475569 0% 25%, #1e293b 0% 50%) 50% / 8px 8px' : `linear-gradient(135deg, ${c.de.replace(/,[\d.]+\)$/, ',1)')}, ${c.ate.replace(/,[\d.]+\)$/, ',1)')})` }} />
               ))}
-            </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => entrada.current?.click()} disabled={ocupado} className="min-h-[32px] px-3 rounded-lg text-[11px] font-semibold bg-slate-700/60 hover:bg-slate-700 text-slate-100 disabled:opacity-60 transition">{ocupado ? 'Preparando…' : 'Trocar imagem'}</button>
-              <button type="button" onClick={() => setCampo(prefixo, '')} className="texto-lixeira" title="Remover a imagem" aria-label="Remover a imagem"><Trash2 className="w-[14px] h-[14px]" /></button>
-            </div>
           </div>
         </div>
       )}
