@@ -723,11 +723,14 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
           <Cores rotulo="Fundo" opcoes={CORES_BOTAO} campo="hex" valor={ler('Cor') || 'padrao'} onChange={(v) => gravar('Cor', v)} />
           <Cores rotulo="Borda" opcoes={CORES_LINHA} campo="hex" valor={ler('Linha') || 'padrao'} onChange={(v) => gravar('Linha', v)} lateral={<AjustesBorda largura={ler('LinhaEspessura') ?? espessuraPadrao} max={6} onLargura={(v) => gravar('LinhaEspessura', v)} lado={ler('LinhaLado')} onLado={semLado ? undefined : (v) => gravar('LinhaLado', v)} cor={corLinhaHex(ler('Linha'))} />} />
           <Alternar rotulo={<em>I</em>} nome="Itálico" valor={ler('Italico')} onChange={(v) => gravar('Italico', v)} />
+          <span className="w-px h-4 bg-slate-700 mx-1.5" aria-hidden="true" />
+          <Segmentos opcoes={EFEITOS_CAPA} valor={efeito} onChange={(v) => gravar('Efeito', v)} />
+          {efeito !== 'nenhum' && <MiniSlider rotulo="Intensidade" curto min={1} max={10} unidade="" valor={ler('Profundidade') || 5} onChange={(v) => gravar('Profundidade', v)} />}
+          <span className="w-px h-4 bg-slate-700 mx-1.5" aria-hidden="true" />
+          {comLargura && <MiniSlider rotulo="Largura" curto valor={ler('Largura') ?? 100} min={40} max={100} passo={5} unidade="%" onChange={(v) => gravar('Largura', v)} />}
+          <MiniSlider rotulo="Altura" curto valor={ler('Altura') ?? alturaPadrao} min={28} max={alturaMax} onChange={(v) => gravar('Altura', v)} />
+          <MiniSlider rotulo="Cantos" curto valor={ler('Raio') ?? raioPadrao} min={0} max={40} onChange={(v) => gravar('Raio', v)} />
         </BarraFormato>
-        <LinhaEfeito rotulo="Efeito" opcoes={EFEITOS_CAPA} valor={efeito} onChange={(v) => gravar('Efeito', v)} intensidade={efeito !== 'nenhum' && { valor: ler('Profundidade') || 5, onChange: (v) => gravar('Profundidade', v) }} />
-        {comLargura && <Deslizante rotulo="Largura" valor={ler('Largura') ?? 100} min={40} max={100} passo={5} unidade="%" onChange={(v) => gravar('Largura', v)} />}
-        <Deslizante rotulo="Altura" valor={ler('Altura') ?? alturaPadrao} min={28} max={alturaMax} onChange={(v) => gravar('Altura', v)} />
-        <Deslizante rotulo="Cantos" valor={ler('Raio') ?? raioPadrao} min={0} max={40} onChange={(v) => gravar('Raio', v)} />
       </Secao>
     );
   };
@@ -1887,9 +1890,11 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   {config.mostrarBotaoComecar !== false && EfeitosBotao({
                     titulo: 'Botão Começar',
                     topo: (
-                      <>
-                        <Campo valor={config.pergunta1BotaoComecarTexto ?? 'COMEÇAR'} onChange={(v) => setCampo('pergunta1BotaoComecarTexto', v)} placeholder="Texto do botão" />
-                        <Chave rotulo="Mostrar botão de começar" descricao="Desligado, o participante cai direto na Tela 1." valor onChange={(v) => setCampo('mostrarBotaoComecar', v)} />
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <div className="w-[190px]">
+                          <Campo valor={config.pergunta1BotaoComecarTexto ?? 'COMEÇAR'} onChange={(v) => setCampo('pergunta1BotaoComecarTexto', v)} placeholder="Texto do botão" />
+                        </div>
+                        <div><Chave rotulo="Mostrar" descricao="Desligado, o participante cai direto na Tela 1." valor onChange={(v) => setCampo('mostrarBotaoComecar', v)} /></div>
                         <LinhaEfeito
                           rotulo="Posição"
                           opcoes={POSICOES_COMECAR}
@@ -1897,9 +1902,9 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                           onChange={(v) => setCampo('comecarPosicao', v)}
                         />
                         {(config.comecarPosicao || 'rodape') !== 'rodape' && (
-                          <Deslizante rotulo="Subir/descer" valor={Number(config.comecarDeslocar) || 0} min={-200} max={200} passo={5} onChange={(v) => setCampo('comecarDeslocar', v)} />
+                          <MiniSlider rotulo="Subir/descer" icone="espaco" valor={Number(config.comecarDeslocar) || 0} min={-200} max={200} passo={5} onChange={(v) => setCampo('comecarDeslocar', v)} />
                         )}
-                      </>
+                      </div>
                     ),
                     ler: (k) => config[`comecar${k}`],
                     gravar: (k, v) => setCampo(`comecar${k}`, v),

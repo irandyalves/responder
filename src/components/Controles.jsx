@@ -55,7 +55,8 @@ export function Deslizante({ rotulo, valor, min, max, passo = 1, unidade = 'px',
 // Slider curtinho, para usar ao lado de cores
 const ICONE_SLIDER = { tamanho: ALargeSmall, espaco: MoveVertical, espessura: PenLine };
 // simbolo: desenho ao lado do nome (icone troca o nome pelo desenho)
-export function MiniSlider({ rotulo, icone, simbolo: Simbolo, valor, min, max, passo = 1, unidade = 'px', onChange }) {
+// curto: trilho menor, para caber vários na mesma linha
+export function MiniSlider({ rotulo, icone, simbolo: Simbolo, valor, min, max, passo = 1, unidade = 'px', onChange, curto = false }) {
   const Icone = ICONE_SLIDER[icone];
   return (
     <label className={`flex items-center shrink-0 ${Icone ? 'gap-0.5' : 'gap-1.5'}`} title={rotulo}>
@@ -69,7 +70,7 @@ export function MiniSlider({ rotulo, icone, simbolo: Simbolo, valor, min, max, p
         step={passo}
         value={valor}
         onChange={(e) => onChange(Number(e.target.value))}
-        className={`ed-range ${Icone ? 'w-[32px]' : 'w-[72px]'}`}
+        className={`ed-range ${Icone ? 'w-[32px]' : curto ? 'w-[40px]' : 'w-[72px]'}`}
         style={{ '--p': `${Math.max(0, Math.min(100, ((valor - min) / (max - min)) * 100))}%` }}
       />
       <span className={`text-[11px] tabular-nums text-slate-200 ${!Icone ? 'w-9' : passo < 1 ? 'w-7' : 'w-5'}`}>{valor}{Icone ? '' : unidade}</span>
