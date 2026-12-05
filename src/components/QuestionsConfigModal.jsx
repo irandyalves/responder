@@ -60,7 +60,7 @@ import RecuperarVersao from './RecuperarVersao';
 import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
 import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagina, semPagina, temTituloPagina, transferirPagina, tituloParaPergunta, padraoPergunta, padraoTela1, novoTitulo } from '../utils/pagina';
 import LinhasPergunta from './LinhasPergunta';
-import LogoCapa, { EnviarImagem } from './LogoCapa';
+import LogoCapa, { EnviarImagem, FundoImagem } from './LogoCapa';
 import useDesfazer from '../utils/useDesfazer';
 import IconeEspera, { ANIMACOES_IMAGEM, ICONES_ESPERA } from './IconeEspera';
 import PreviewCelular from './PreviewCelular';
@@ -1690,8 +1690,10 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
               {activeTab === 'inicio' && (
                 <div className="painel-tela">
                   <TopoPainel titulo="Boas-vindas" slot={setSlotAcoes} />
-                  <Secao titulo="Ícone animado" descricao="Aparece no celular enquanto a pesquisa não foi liberada.">
-                    <div className="grid grid-cols-5 gap-1.5">
+                  <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start">
+                  <FundoImagem config={config} setCampo={setCampo} prefixo="esperaFundo" />
+                  <Secao titulo="Ícone animado">
+                    <div className="flex flex-wrap gap-1">
                       {[...ICONES_ESPERA, { id: 'meu', label: 'Meu ícone' }].map((ic) => {
                         const sel = (config.esperaIcone || 'lapis') === ic.id;
                         return (
@@ -1699,12 +1701,12 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             key={ic.id}
                             type="button"
                             title={ic.label}
+                            aria-label={ic.label}
                             aria-pressed={sel}
                             onClick={() => setCampo('esperaIcone', ic.id)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-lg border transition ${sel ? 'bg-slate-100/10 border-slate-200' : 'border-transparent hover:bg-slate-100/5'}`}
+                            className={`w-11 h-11 flex items-center justify-center rounded-lg border transition ${sel ? 'bg-slate-100/10 border-slate-200' : 'border-transparent hover:bg-slate-100/5'}`}
                           >
-                            <IconeEspera tipo={ic.id} tamanho={34} imagem={config.esperaImg} animacao="nenhuma" />
-                            <span className={`text-[11px] leading-tight text-center ${sel ? 'text-white' : 'text-slate-400'}`}>{ic.label}</span>
+                            <IconeEspera tipo={ic.id} tamanho={28} imagem={config.esperaImg} animacao="nenhuma" />
                           </button>
                         );
                       })}
@@ -1723,6 +1725,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                       </div>
                     )}
                   </Secao>
+                  </div>
                   <EstiloLinhasTitulo
                     key={activeTab}
                     slotAcoes={slotAcoes}

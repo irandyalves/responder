@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { Alinhamento, BarraFormato, Chave, Cores, MiniSlider, Secao } from './Controles';
 import { CORES_TEXTO_LINHAS, corTextoHex } from '../utils/estilos';
-import { lerArquivo, processarLogo, reduzirOriginal } from '../utils/logo';
+import { lerArquivo, processarLogo, reduzirFoto, reduzirOriginal } from '../utils/logo';
 
 const CORES_CONTORNO = CORES_TEXTO_LINHAS.filter((c) => c.id !== 'tema');
 const hexContorno = (v) => (String(v || '').startsWith('#') ? v : corTextoHex(v) || '#ffffff');
@@ -133,6 +133,57 @@ export function EnviarImagem({ config, setCampo, prefixo, rotulo = 'Enviar image
       )}
       {erro && <p role="alert" className="text-[11px] text-rose-300">{erro}</p>}
     </>
+  );
+}
+
+// Foto que cobre o fundo da tela, com escurecimento para o texto continuar legível
+export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fundo' }) {
+  const entrada = useRef(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState('');
+  const foto = config[prefixo] || '';
+  const escolher = async (e) => {
+    const arquivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!arquivo) return;
+    if (!arquivo.type.startsWith('image/')) { setErro('Escolha um arquivo de imagem (PNG, JPG ou WebP).'); return; }
+    setOcupado(true);
+    setErro('');
+    try {
+      setCampo(prefixo, await reduzirFoto(await lerArquivo(arquivo)));
+    } catch (err) {
+      setErro(err.message || 'Não foi possível usar esta imagem.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const escuro = Number(config[`${prefixo}Escuro`] ?? 50);
+  return (
+    <Secao titulo={titulo}>
+      <input ref={entrada} type="file" accept="image/*" className="hidden" onChange={escolher} />
+      {!foto ? (
+        <button type="button" onClick={() => entrada.current?.click()} disabled={ocupado}
+          className="w-full min-h-[64px] flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-600 text-xs font-semibold text-slate-200 hover:border-emerald-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300 disabled:opacity-60 transition motion-reduce:transition-none">
+          {ocupado ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
+          {ocupado ? 'Preparando a imagem…' : 'Enviar imagem de fundo'}
+        </button>
+      ) : (
+        <div className="flex items-start gap-3">
+          <div className="relative w-20 h-32 shrink-0 rounded-lg overflow-hidden bg-slate-950">
+            <img src={foto} alt="Prévia do fundo" className="w-full h-full object-cover" />
+            <span className="absolute inset-0" style={{ background: `rgba(2,6,23,${escuro / 100})` }} />
+          </div>
+          <div className="flex flex-col gap-2.5 min-w-0">
+            <MiniSlider rotulo="Escurecer" valor={escuro} min={0} max={90} unidade="%" onChange={(v) => setCampo(`${prefixo}Escuro`, v)} />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => entrada.current?.click()} disabled={ocupado} className="min-h-[32px] px-3 rounded-lg text-[11px] font-semibold bg-slate-700/60 hover:bg-slate-700 text-slate-100 disabled:opacity-60 transition">{ocupado ? 'Preparando…' : 'Trocar imagem'}</button>
+              <button type="button" onClick={() => setCampo(prefixo, '')} className="texto-lixeira" title="Remover a imagem" aria-label="Remover a imagem"><Trash2 className="w-[14px] h-[14px]" /></button>
+            </div>
+          </div>
+        </div>
+      )}
+      {erro && <p role="alert" className="text-[11px] text-rose-300">{erro}</p>}
+    </Secao>
   );
 }
 

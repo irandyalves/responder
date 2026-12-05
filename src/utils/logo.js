@@ -94,6 +94,18 @@ export async function reduzirOriginal(src) {
   return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
 }
 
+// Foto de fundo: reduzida e comprimida para caber na configuração do evento
+export async function reduzirFoto(src, lado = 1000, qualidade = 0.72) {
+  const img = await carregar(src);
+  const escala = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * escala));
+  c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const webp = c.toDataURL('image/webp', qualidade);
+  return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/jpeg', qualidade);
+}
+
 // Contorno: a silhueta do desenho pintada na cor, carimbada em volta; a imagem cresce para caber
 function comContorno(fonte, k, cor) {
   const silhueta = document.createElement('canvas');
