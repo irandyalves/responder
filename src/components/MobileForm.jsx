@@ -1877,14 +1877,13 @@ export default function MobileForm({ preview = false }) {
                       else if (!prev[valKey] && tela.lembrar !== false) n[valKey] = lerContatoGuardado(tela.tipo);
                       return n;
                     });
-                    const botao = (ativo, cor) => `t-card min-h-[52px] rounded-2xl border text-sm font-bold transition active:scale-[0.98] motion-reduce:transition-none ${ativo ? cor : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-slate-500'}`;
-                    const corDe = (k, qual) => { const c = tela[`${k}Cor${qual}`]; return c && c !== 'tema' ? getCorTextoLinhaClass(c, '') : ''; };
-                    // cor escolhida no editor substitui a cor padrão da letra do botão
-                    const comCor = (base, cor) => (cor ? `${base.replace(/text-slate-\d+/g, '')} ${cor}` : base);
+                    const botao = (ativo, cor) => `t-card min-h-[52px] rounded-2xl border text-sm font-bold transition active:scale-[0.98] motion-reduce:transition-none ${ativo ? cor : 'bg-slate-950 border-slate-700 hover:border-slate-500'}`;
+                    // cor da letra em style: o layout (tema) pinta o .t-card por CSS e venceria uma classe
+                    const corDe = (k, qual) => { const c = tela[`${k}Cor${qual}`]; return c && c !== 'tema' ? corTextoHex(c) : ''; };
                     const SimNao = ({ valor, onEscolher, sim = 'sim', nao = 'nao', parte = 'botoes' }) => (
                       <div className="grid grid-cols-2 gap-3" role="group">
-                        <button type="button" aria-pressed={valor === sim} onClick={() => onEscolher(sim)} className={comCor(botao(valor === sim, 'bg-emerald-500 border-emerald-400 text-slate-950'), corDe(parte, 'Sim'))}>{tela.textoSim || 'SIM'}</button>
-                        <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} className={comCor(botao(valor === nao, 'bg-slate-100 border-white text-slate-900'), corDe(parte, 'Nao'))}>{tela.textoNao || 'NÃO'}</button>
+                        <button type="button" aria-pressed={valor === sim} onClick={() => onEscolher(sim)} style={{ color: corDe(parte, 'Sim') || (valor === sim ? '#052e16' : '#f1f5f9') }} className={botao(valor === sim, 'bg-emerald-500 border-emerald-400')}>{tela.textoSim || 'SIM'}</button>
+                        <button type="button" aria-pressed={valor === nao} onClick={() => onEscolher(nao)} style={{ color: corDe(parte, 'Nao') || (valor === nao ? '#0f172a' : '#f1f5f9') }} className={botao(valor === nao, 'bg-slate-100 border-white')}>{tela.textoNao || 'NÃO'}</button>
                       </div>
                     );
                     const textoParte = (k) => {
