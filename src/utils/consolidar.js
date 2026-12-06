@@ -5,6 +5,7 @@
 // ==========================================
 import { parseScaleLegendItems } from './estilos';
 import { ehDadoPessoal } from './campoTexto';
+import { rotuloGrupo } from './contato';
 
 export const limpar = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
 const TIPOS_ESCOLHA = ['cards', 'dropdown', 'radio'];
@@ -240,12 +241,13 @@ export function consolidar(presencas = [], config = null) {
     else if (tipo === 'grade') perguntas.push(montar(base, 'grade', entradas, { nomes, colunas: t.colunasGrade, legenda: t.legendaEscala }));
     else if (tipo === 'rating') perguntas.push(montar(base, 'nota', entradas, { min: 1, max: 5, passo: 1, unidade: (v) => (v === 1 ? ' estrela' : ' estrelas') }));
     else if (tipo === 'slider') perguntas.push(montar(base, 'nota', entradas, { min: Number(t.sliderMin ?? 0), max: Number(t.sliderMax ?? 10), passo: Number(t.sliderStep) || 1, unidade: limpar(t.sliderUnidade) }));
+    else if (tipo === 'grupo') perguntas.push(montar({ ...base, titulo: limpar(rotuloGrupo(t)), detalhe: '' }, 'escolha', entradas, { nomes: ['Sim', 'Não'] }));
     else if (tipo === 'data' || tipo === 'hora') perguntas.push(montar(base, 'valor', entradas));
     else perguntas.push({ ...montar(base, 'texto', entradas), pessoal: ehDadoPessoal(t, base.titulo) });
     addGavetas(t.id, t.opcoes);
-    // WhatsApp: quem quer entrar no grupo
-    const doGrupo = principais[`${t.id}__grupo`] || [];
-    if (t.tipo === 'whatsapp' && (t.grupoAtivo || doGrupo.length)) {
+    // WhatsApp antigo com convite embutido (sem a tela Grupo separada)
+    const doGrupo = ids.has(`${t.id}__grupo`) ? [] : principais[`${t.id}__grupo`] || [];
+    if (t.tipo === 'whatsapp' && doGrupo.length) {
       perguntas.push(montar({ id: `${t.id}__grupo`, titulo: limpar(t.grupoPergunta || 'Gostaria de entrar no nosso grupo?'), detalhe: limpar(t.grupoNome), filha: true }, 'escolha', doGrupo, { nomes: ['Sim', 'Não'] }));
     }
   });

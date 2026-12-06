@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { corLinhaHex } from '../utils/estilos';
 import { AjustesBorda } from './Controles';
@@ -27,6 +27,20 @@ export default function EstiloLinhasTitulo({ linhas, onOrdem, topo = null, slotA
   const [mantidas, setMantidas] = useState({});
   const idDe = (l) => l.chave || l.rotulo;
   const manter = (l) => setMantidas((m) => (m[idDe(l)] ? m : { ...m, [idDe(l)]: true }));
+  // Texto recém-adicionado: rola até ele, põe o cursor no campo e destaca por 3s
+  const [novo, setNovo] = useState(null);
+  const listaRef = useRef(null);
+  const adicionar = (l) => { manter(l); setNovo(idDe(l)); };
+  useEffect(() => {
+    if (!novo) return undefined;
+    const el = listaRef.current?.querySelector('.texto-novo');
+    if (el) {
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      el.querySelector('input, textarea')?.focus({ preventScroll: true });
+    }
+    const t = setTimeout(() => setNovo(null), 3400);
+    return () => clearTimeout(t);
+  }, [novo]);
   const remover = (l) => { if (l.onRemover) { l.onRemover(); return; } setMantidas((m) => ({ ...m, [idDe(l)]: false })); l.onTexto(''); };
   const removivel = (l) => Boolean(l.onTexto) && l.removivel !== false;
   const visivel = (l) => l.separador || l.fixa || Boolean(String(l.texto || '').trim()) || Boolean(mantidas[idDe(l)]);
@@ -45,17 +59,17 @@ export default function EstiloLinhasTitulo({ linhas, onOrdem, topo = null, slotA
   };
   const ultimoTitulo = espacoResposta ? visiveis.filter((l) => l.onTexto && /^(Título|Texto abaixo|Texto de apoio|Pergunta|Parte)/.test(l.rotulo)).pop() : null;
   const Item = (l, i, conteudo) => (podeMover && l.chave ? (
-    <QuestaoArrastavel key={idDe(l)} lista="linhas_texto" indice={moveis.indexOf(l)} total={moveis.length} onMover={mover} className="texto-linha texto-linha-movel">
+    <QuestaoArrastavel key={idDe(l)} lista="linhas_texto" indice={moveis.indexOf(l)} total={moveis.length} onMover={mover} className={`texto-linha texto-linha-movel ${novo === idDe(l) ? 'texto-novo' : ''}`}>
       {conteudo}
     </QuestaoArrastavel>
-  ) : <div key={idDe(l)} className={`questao questao-fixa texto-linha ${podeMover ? 'texto-linha-movel' : ''} ${i % 2 ? 'questao-par' : ''}`}>{conteudo}</div>);
+  ) : <div key={idDe(l)} className={`questao questao-fixa texto-linha ${podeMover ? 'texto-linha-movel' : ''} ${i % 2 ? 'questao-par' : ''} ${novo === idDe(l) ? 'texto-novo' : ''}`}>{conteudo}</div>);
 
   return (
-    <div className="texto-lista">
+    <div ref={listaRef} className="texto-lista">
       {slotAcoes && vazias.length > 0 && createPortal(vazias.map((l) => {
         const principal = /\d$/.test(l.rotulo);
         return (
-          <button key={idDe(l)} type="button" onClick={() => manter(l)} className={`texto-add ${principal ? '' : 'texto-add-2'}`}>
+          <button key={idDe(l)} type="button" onClick={() => adicionar(l)} className={`texto-add ${principal ? '' : 'texto-add-2'}`}>
             <Plus className="w-4 h-4" strokeWidth={4} />
             <span>{principal ? `Add ${grupo(l)}` : l.rotulo}</span>
           </button>

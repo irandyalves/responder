@@ -70,7 +70,7 @@ import CamposFinais, { InserirCampo } from './CamposFinais';
 import { FORMATOS_CAMPO, formatoPorId } from '../utils/campoTexto';
 import { chaveTamanho, estiloIconeFinal, estiloLinhaFinal, linhaFinal, linhasFinais, ordemFinal, reordenarFinal, temDivisor } from '../utils/telaFinal';
 import BarraProgresso, { CORES_PROGRESSO, CORES_PROGRESSO_LAYOUT, ESTILOS_PROGRESSO, usaDuasCores } from './BarraProgresso';
-import { ArrowLeft, Columns2, History, Redo2, Rows3, Smile as IconeRosto, Undo2, WrapText } from 'lucide-react';
+import { ArrowLeft, Columns2, Users as IconeGrupo, History, Redo2, Rows3, Smile as IconeRosto, Undo2, WrapText } from 'lucide-react';
 import EscalaVisual, { ESTILOS_ESCALA, INSTRUCAO_PADRAO, instrucaoDaEscala } from './EscalaVisual';
 import EstiloLinhasTitulo, { ControleEspacos, EspacoAte } from './EstiloLinhasTitulo';
 import { espacoAcomp } from './BotaoSoEu';
@@ -90,8 +90,9 @@ export const TIPOS_PERGUNTA = [
   { id: 'texto', label: '📝 Campo Longo (Dissertativo)', short: 'Campo Longo', desc: 'Caixa de texto ampla para comentários e sugestões' },
   { id: 'data', label: '📅 Data (Calendário)', short: 'Data', desc: 'Seletor de data dia/mês/ano' },
   { id: 'hora', label: '⏰ Hora (Relógio)', short: 'Hora', desc: 'Seletor de horário (hora:minuto)' },
-  { id: 'whatsapp', label: '💬 WhatsApp (contato e grupo)', short: 'WhatsApp', desc: 'SIM/NÃO para deixar o número; convite opcional para o grupo' },
-  { id: 'email', label: '✉️ E-mail (contato)', short: 'Email', desc: 'SIM/NÃO para deixar o e-mail de contato' }
+  { id: 'whatsapp', label: '💬 WhatsApp (contato)', short: 'WhatsApp', desc: 'SIM/NÃO para deixar o número de WhatsApp' },
+  { id: 'email', label: '✉️ E-mail (contato)', short: 'Email', desc: 'SIM/NÃO para deixar o e-mail de contato' },
+  { id: 'grupo', label: '👥 Grupo do WhatsApp (convite)', short: 'Grupo', desc: 'SIM/NÃO para entrar no grupo; quem tocar SIM abre o convite ao finalizar' }
 ];
 
 // Textos iniciais das perguntas de contato
@@ -112,6 +113,14 @@ const DEFAULTS_CONTATO = {
     subtitulo: '',
     placeholder: 'nome@gmail.com',
     lembrar: true,
+    opcoes: []
+  },
+  grupo: {
+    titulo: 'Gostaria de entrar no nosso grupo?',
+    titulo1: 'Gostaria de entrar no nosso grupo?',
+    titulo2: '',
+    subtitulo: '',
+    placeholder: '',
     opcoes: []
   }
 };
@@ -140,7 +149,7 @@ const GRUPOS_RESPOSTA = [
   { grupo: 'Texto', tipos: [['texto_curto', 'Texto curto'], ['texto', 'Texto longo']] },
   { grupo: 'Nota', tipos: [['slider', 'Escala'], ['rating', 'Estrelas'], ['grade', 'Grade']] },
   { grupo: 'Data', tipos: [['data', 'Data'], ['hora', 'Hora']] },
-  { grupo: 'Contato', tipos: [['whatsapp', 'WhatsApp', IconeWhatsApp], ['email', 'Email', IconeGmail]] }
+  { grupo: 'Contato', tipos: [['whatsapp', 'WhatsApp', IconeWhatsApp], ['email', 'Email', IconeGmail], ['grupo', 'Grupo', IconeGrupo]] }
 ];
 
 // configurar(id): conteúdo da gaveta de ajustes do tipo escolhido (null = sem engrenagem)
@@ -618,7 +627,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
 
   // Fora do mapa das telas extras não há grupo (evita erro nas telas Acompanhantes/Fim)
   const grupoPreview = [];
-  const TIPOS_CAMPO_PAGINA = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'];
+  const TIPOS_CAMPO_PAGINA = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email', 'grupo'];
 
   // COPIAR / COLAR / REPLICAR FORMATAÇÃO ENTRE TELAS
   const [estiloCopiado, setEstiloCopiado] = useState(null);
@@ -2415,7 +2424,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                 const temEfeitos = telaAlvo.tipo === 'grade' || propria;
                 const temAparencia = ehCards && cardsAtivos.length > 0 && temLista;
                 // Data, hora e estrelas não têm nada para ajustar no campo
-                const semCampo = ['data', 'hora', 'rating', 'whatsapp', 'email'].includes(telaAlvo.tipo);
+                const semCampo = ['data', 'hora', 'rating', 'whatsapp', 'email', 'grupo'].includes(telaAlvo.tipo);
                 // Pergunta sozinha na página: título e resposta/opções na mesma sub-aba
                 const juntos = !temLista;
                 const CompTitulo = juntos ? LinhasPergunta : EstiloLinhasTitulo;
@@ -2793,8 +2802,9 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             }) : null)}
                           />
                         )}
-                        {(telaAlvo.tipo === 'whatsapp' || telaAlvo.tipo === 'email') && (() => {
+                        {['whatsapp', 'email', 'grupo'].includes(telaAlvo.tipo) && (() => {
                           const ehZap = telaAlvo.tipo === 'whatsapp';
+                          const ehGrupo = telaAlvo.tipo === 'grupo';
                           const set = (k) => (v) => handleUpdateTelaProp(extraIndex, k, v);
                           const campoMini = (k, padrao, larg, ph) => <input type="text" aria-label={ph} value={telaAlvo[k] ?? padrao} placeholder={ph} onChange={(e) => set(k)(e.target.value)} className={`texto-campo ${larg}`} />;
                           const espacoDe = (k) => Number(telaAlvo[`${k}Espaco`] ?? 12);
@@ -2830,8 +2840,8 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                             if (k === 'grupoBotoes') {
                               const link = String(telaAlvo.grupoLink || '').trim();
                               return {
-                                chave: k, rotulo: 'Convite', fixa: true, removivel: false, ...coresBotoes(k),
-                                corpo: campoMini('grupoLink', '', '', 'Link chat.whatsapp.com/… ou número do responsável'),
+                                chave: k, rotulo: 'Botões e convite', fixa: true, removivel: false, ...coresBotoes(k),
+                                corpo: <>{campoMini('textoSim', 'SIM', 'max-w-[80px]', 'SIM')}{campoMini('textoNao', 'NÃO', 'max-w-[80px]', 'NÃO')}{campoMini('grupoLink', '', '', 'Link chat.whatsapp.com/… ou número do responsável')}</>,
                                 abaixo: <p className="texto-abaixo text-[11px] text-slate-400">{/^(https?:\/\/|chat\.whatsapp\.com)/i.test(link) ? 'Link: o WhatsApp abre direto em “Entrar no grupo”.' : link.replace(/\D/g, '').length >= 10 ? 'Número: abre conversa com o responsável com a mensagem pronta pedindo para entrar.' : 'Cole o link de convite do grupo ou digite o número do responsável.'}</p>
                               };
                             }
@@ -2839,13 +2849,12 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                           });
                           return (
                             <div className="space-y-2">
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                              {!ehGrupo && <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <Chave rotulo="Lembrar no aparelho" descricao="Na próxima vez o campo já vem preenchido no celular da pessoa" valor={telaAlvo.lembrar !== false} onChange={set('lembrar')} />
-                                {ehZap && <Chave rotulo="Convidar para o grupo do WhatsApp" descricao="Quem tocar SIM abre o WhatsApp no convite do grupo ao finalizar" valor={Boolean(telaAlvo.grupoAtivo)} onChange={set('grupoAtivo')} />}
-                              </div>
+                              </div>}
                               <LinhasPergunta
                                 key={`contato_${telaAlvo.id || extraIndex}`}
-                                cabecalho={<span className="text-xs font-semibold text-amber-200">{ehZap ? 'Contato por WhatsApp' : 'Contato por e-mail'}</span>}
+                                cabecalho={<span className="text-xs font-semibold text-amber-200">{ehGrupo ? 'Convite para o grupo do WhatsApp' : ehZap ? 'Contato por WhatsApp' : 'Contato por e-mail'}</span>}
                                 onOrdem={set('contatoOrdem')}
                                 linhas={linhas}
                               />

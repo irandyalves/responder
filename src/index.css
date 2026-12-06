@@ -193,6 +193,13 @@
 .texto-abaixo { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 3px 0 0 72px; }
 .texto-linha + .texto-linha { border-top: 1px dashed #475569; }
 .texto-linha-movel { padding-left: 22px; }
+/* Texto recém-adicionado: fica destacado 3s e volta ao normal suavemente */
+.texto-novo { animation: textoNovo 3.4s ease-out; border-radius: 10px; }
+@keyframes textoNovo {
+  0%, 75% { background-color: rgba(251, 191, 36, .16); box-shadow: inset 0 0 0 2px #fbbf24; }
+  100% { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .texto-novo { animation: none; } }
 .questao-fixa, .questao-fixa:active { cursor: default; }
 .texto-nome { width: 64px; flex: none; white-space: nowrap; font-size: 11px; line-height: 1.25; color: #94a3b8; }
 .texto-campo { flex: 1; min-width: 0; width: 100%; padding: 4px 9px; border-radius: 7px; border: 1px solid transparent; background: rgba(2, 6, 23, .55); color: #fff; font-size: 13px; line-height: 1.5; resize: none; transition: border-color .15s; }

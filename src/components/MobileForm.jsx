@@ -49,7 +49,7 @@ import BotaoSoEu, { DivisorQtd } from './BotaoSoEu';
 import { paginaDe, temTituloPagina } from '../utils/pagina';
 import TelaFinal, { IconeFinalFora } from './TelaFinal';
 import { atributosCampo, ehContato, erroDeFormato, formatoDe, mascaraTelefone, mensagemFalta, usaMaiusculas, valorGravado } from '../utils/campoTexto';
-import { TEXTOS_CONTATO, guardarContato, guardarLinkGrupo, lerContatoGuardado, lerLinkGrupo, linkDoGrupo, ordemContato, textoContato } from '../utils/contato';
+import { TEXTOS_CONTATO, ehTelaGrupo, guardarContato, guardarLinkGrupo, lerContatoGuardado, lerLinkGrupo, linkDoGrupo, ordemContato, rotuloGrupo, textoContato } from '../utils/contato';
 import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import { camposDoTexto, exemploDe, linhasFinais } from '../utils/telaFinal';
 import { carregarFonteTema, classeTema } from '../utils/temas';
@@ -794,7 +794,7 @@ export default function MobileForm({ preview = false }) {
   const efeitoClique = (chave) => (clicado === chave ? 'efeito-clique ring-2 ring-emerald-400 shadow-[0_0_26px_rgba(16,185,129,0.65)]' : '');
 
   // ---------- páginas com várias perguntas ----------
-  const TIPOS_CAMPO = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'];
+  const TIPOS_CAMPO = ['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email', 'grupo'];
   const ehTelaCampo = (t) => Boolean(t) && TIPOS_CAMPO.includes(t.tipo);
   // Texto longo seguido de texto longo fica na mesma página por padrão; outros tipos só se marcado no editor
   const continuaNaMesmaPagina = (anterior, atual) => {
@@ -1118,17 +1118,12 @@ export default function MobileForm({ preview = false }) {
     addGavetas('p1', rotuloP1, cardsAtivosP1, (op) => op.titulo === motivo);
 
     telasExtrasAtivas.forEach((tela, i) => {
-      const titulo = tela.titulo || [tela.titulo1, tela.titulo2].filter(Boolean).join(' ') || `Tela ${i + 2}`;
+      const titulo = ehTelaGrupo(tela) ? rotuloGrupo(tela) : tela.titulo || [tela.titulo1, tela.titulo2].filter(Boolean).join(' ') || `Tela ${i + 2}`;
       const rotulo = rotuloUnico(titulo);
-      const isCards = !['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'].includes(tela.tipo);
+      const isCards = !['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email', 'grupo'].includes(tela.tipo);
       const quer = textos[`${tela.id}__quer`];
       const valor = isCards ? extras[tela.id] : ehContato(tela) && quer !== 'sim' ? '' : textos[tela.id];
       if (ehContato(tela) && quer === 'sim' && tela.lembrar !== false) guardarContato(tela.tipo, valorGravado(tela, valor || ''));
-      if (ehContato(tela) && tela.grupoAtivo && temValor(textos[`${tela.id}__grupo`])) {
-        const r = rotuloUnico(`${tela.grupoPergunta ?? 'Gostaria de entrar no nosso grupo?'}${tela.grupoNome ? ` (${tela.grupoNome})` : ''}`);
-        textoRespostas[r] = textos[`${tela.id}__grupo`];
-        respostas.push({ telaId: `${tela.id}__grupo`, pergunta: r, resposta: textos[`${tela.id}__grupo`] });
-      }
       if (temValor(valor)) {
         if (isCards) respostasExtras[rotulo] = textoResposta(valor);
         else textoRespostas[rotulo] = textoResposta(valor);
@@ -1179,7 +1174,7 @@ export default function MobileForm({ preview = false }) {
       const resultado = await registrarPresenca(registro);
       // Só trava o celular DEPOIS que a resposta foi aceita (ou ficou guardada para envio automático)
       setEnvioPendente(Boolean(resultado?.pendente));
-      const telaGrupo = telasExtrasAtivas.find((t) => t.tipo === 'whatsapp' && t.grupoAtivo && textosRef.current[`${t.id}__grupo`] === 'Sim');
+      const telaGrupo = telasExtrasAtivas.find((t) => ehTelaGrupo(t) && textosRef.current[t.id] === 'Sim');
       const urlGrupo = telaGrupo ? linkDoGrupo(telaGrupo) : '';
       guardarLinkGrupo(activeEventId, urlGrupo);
       setLinkGrupo(urlGrupo);
@@ -1803,7 +1798,7 @@ export default function MobileForm({ preview = false }) {
           const valAtual = dissertativaTextos[valKey] ?? '';
 
           // 1. TEXTO LONGO, TEXTO CURTO, DATA, HORA, SLIDER, RATING, DROPDOWN, RADIO, CHECKBOX, GRADE
-          if (['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email'].includes(tela.tipo)) {
+          if (['texto', 'texto_curto', 'data', 'hora', 'slider', 'rating', 'dropdown', 'radio', 'checkbox', 'grade', 'whatsapp', 'email', 'grupo'].includes(tela.tipo)) {
             // Várias perguntas de campo longo: os campos dividem a altura da tela para caber tudo na mesma página
             const cabeTudo = grupo.length > 1 && grupo.every((t) => t.tipo === 'texto');
             const renderCampoTela = (tela, mostrarTitulo, primeira) => {
@@ -1820,7 +1815,7 @@ export default function MobileForm({ preview = false }) {
             const defaultSliderVal = Math.round(((tela.sliderMin ?? 0) + (tela.sliderMax ?? 10)) / 2);
             return (
               <div key={tela.id} id={`campo_${tela.id}`} className={`scroll-mt-4 ${cabeTudo ? 'flex-1 flex flex-col' : ''}`}>
-                {mostrarTitulo && (
+                {mostrarTitulo && !ehContato(tela) && !ehTelaGrupo(tela) && (
                   <div style={{ gap: espacos(tela).sub, marginBottom: cabeTudo ? Math.min(8, espacos(tela).cards) : espacos(tela).cards }} className={`flex flex-col ${primeira ? '' : `${cabeTudo ? 'pt-2' : 'pt-4'} border-t border-slate-800/60`} ${getAlinhamentoClass(estiloLinhas(tela).tituloAl)}`}>
                     <h3 style={{ fontSize: `${tela.titulo1Tamanho || 18}px`, ...fonteEBorda(tela, 'titulo', false) }} className={`t-pergunta ${pesoFonte(tela.tituloBold)} ${caixaAlta(tela.tituloCaixa)} leading-tight ${getCorTextoLinhaClass(tela.titulo1Cor, 'text-white')}`}>
                       <TituloRico texto={[tela.titulo1 ?? tela.titulo, tela.titulo2, tela.titulo3].filter(Boolean).join(' ')} />
@@ -1866,9 +1861,9 @@ export default function MobileForm({ preview = false }) {
                     />
                   )}
 
-                  {ehContato(tela) && (() => {
+                  {(ehContato(tela) || ehTelaGrupo(tela)) && (() => {
                     const quer = dissertativaTextos[`${valKey}__quer`] || '';
-                    const grupo = dissertativaTextos[`${valKey}__grupo`] || '';
+                    const grupo = ehTelaGrupo(tela) ? valAtual : '';
                     const ehZap = tela.tipo === 'whatsapp';
                     const Marca = ehZap ? IconeWhatsApp : IconeGmail;
                     const escolher = (v) => setTextos((prev) => {
@@ -1929,7 +1924,7 @@ export default function MobileForm({ preview = false }) {
                       ),
                       grupoBotoes: () => (
                         <div key="grupoBotoes" className="space-y-1.5">
-                          <SimNao parte="grupoBotoes" valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [`${valKey}__grupo`]: v }))} />
+                          <SimNao parte="grupoBotoes" valor={grupo} sim="Sim" nao="Não" onEscolher={(v) => setTextos((prev) => ({ ...prev, [valKey]: v }))} />
                           {grupo === 'Sim' && <p className="text-[11px] text-emerald-300/90">Ao finalizar, o WhatsApp abre para você entrar no grupo.</p>}
                         </div>
                       )

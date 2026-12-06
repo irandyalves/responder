@@ -1,4 +1,5 @@
 import { separarTitulos } from './utils/pagina';
+import { separarGrupo } from './utils/contato';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getFirestore,
@@ -988,7 +989,7 @@ export function normalizeQuestionsConfig(config) {
   if (!Array.isArray(merged.telasExtras)) {
     merged.telasExtras = [];
   } else {
-    merged.telasExtras = merged.telasExtras
+    merged.telasExtras = separarGrupo(merged.telasExtras.filter(Boolean))
       // Remove apenas a "tela fantasma" antiga (id extra_1 SEM nenhum conteúdo próprio)
       .filter(t => t && !(t.id === 'extra_1' && !t.titulo && !(Array.isArray(t.opcoes) && t.opcoes.length)))
       .map((tela, idx) => ({
