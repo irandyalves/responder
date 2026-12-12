@@ -68,7 +68,8 @@ export default function App() {
     handleChangeView('form');
   };
 
-  const precisaLogin = view === 'admin' && !adminAuthed;
+  // Admin e telão só com login Google de administrador (quem recebe o QR Code só vê o formulário)
+  const precisaLogin = (view === 'admin' || view === 'telao') && !adminAuthed;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
@@ -76,7 +77,7 @@ export default function App() {
         {view === 'form' && <MobileForm />}
         {view === 'preview' && <MobileForm preview />}
 
-        {view === 'telao' && (
+        {view === 'telao' && adminAuthed && (
           <ScreenView 
             adminAuthed={adminAuthed}
             onReturnToAdmin={() => handleChangeView('admin')}
