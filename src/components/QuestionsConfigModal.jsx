@@ -61,6 +61,7 @@ import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
 import { aplicarNaPagina, chavePagina, comEstiloPagina, paginaDe, primeiraDaPagina, semPagina, temTituloPagina, transferirPagina, tituloParaPergunta, padraoPergunta, padraoTela1, novoTitulo } from '../utils/pagina';
 import LinhasPergunta from './LinhasPergunta';
 import LogoCapa, { EnviarImagem, FundoImagem } from './LogoCapa';
+import OrganizarTelas from './OrganizarTelas';
 import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import { TEXTOS_CONTATO, ordemContato, textoContato } from '../utils/contato';
 import useDesfazer from '../utils/useDesfazer';
@@ -70,7 +71,7 @@ import CamposFinais, { InserirCampo } from './CamposFinais';
 import { FORMATOS_CAMPO, formatoPorId } from '../utils/campoTexto';
 import { chaveTamanho, estiloIconeFinal, estiloLinhaFinal, linhaFinal, linhasFinais, ordemFinal, reordenarFinal, temDivisor } from '../utils/telaFinal';
 import BarraProgresso, { CORES_PROGRESSO, CORES_PROGRESSO_LAYOUT, ESTILOS_PROGRESSO, usaDuasCores } from './BarraProgresso';
-import { ArrowLeft, Columns2, Users as IconeGrupo, History, Redo2, Rows3, Smile as IconeRosto, Undo2, WrapText } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Columns2, Users as IconeGrupo, History, Redo2, Rows3, Smile as IconeRosto, Undo2, WrapText } from 'lucide-react';
 import EscalaVisual, { ESTILOS_ESCALA, INSTRUCAO_PADRAO, instrucaoDaEscala } from './EscalaVisual';
 import EstiloLinhasTitulo, { ControleEspacos, EspacoAte } from './EstiloLinhasTitulo';
 import { espacoAcomp } from './BotaoSoEu';
@@ -501,6 +502,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
 
   // Modais de Modelos Prontos e Importação de Arquivos / Formulários
   const [showPresetsModal, setShowPresetsModal] = useState(false);
+  const [showOrganizar, setShowOrganizar] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showRecuperar, setShowRecuperar] = useState(false);
 
@@ -921,6 +923,17 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
   if (!isOpen && !inline) return null;
 
   const modeloAtual = MODELOS_CELULARES.find(m => m.id === modeloCelularId) || MODELOS_CELULARES[0];
+  const abaAcompJsx = () => (
+    <Aba
+      ativa={activeTab === 'acompanhantes'}
+      oculta={telaOculta('acompanhantes')}
+      titulo="Contagem de pessoas no grupo"
+      onClick={() => setActiveTab('acompanhantes')}
+      olho={<OlhoTela oculta={telaOculta('acompanhantes')} rotulo="a tela de acompanhantes" onClick={() => alternarTela('acompanhantes')} />}
+    >
+      <Users className="w-4 h-4" /> {telaOculta('acompanhantes') ? 'Acompanhantes' : `Tela ${numeroAcomp}`}
+    </Aba>
+  );
 
   // Cálculos dinâmicos da Tela 1
   // Uma aba por PÁGINA do celular: perguntas na mesma página ficam juntas numa aba só
@@ -942,6 +955,33 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
       if (ativa) { anterior = { tela: t, pagina }; anteriorOculta = null; } else anteriorOculta = { tela: t, pagina, i };
     });
   }
+  // Tela de quantidade (acompanhantes): antes da página escolhida em "Organizar telas", ou no fim
+  const acompPos = (() => {
+    const id = config.acompanhantesAntes;
+    const k = id ? paginasExtras.findIndex((pg) => config.telasExtras[pg.membros[0]]?.id === id) : -1;
+    return k < 0 ? paginasExtras.length : k;
+  })();
+  if (!semAcompanhantes && config.mostrarTelaAcompanhantes !== false) paginasExtras.forEach((pg, k) => { if (k >= acompPos) pg.numero += 1; });
+  const numeroAcomp = acompPos + baseTela;
+  const presaTela1 = !tela1Convertida && paginasExtras[0] && telaAnterior(config, paginasExtras[0].membros[0])?.aba === 'tela_1' ? paginasExtras[0] : null;
+  const salvarOrdem = (ordem) => {
+    setConfig((c) => {
+      const lista = presaTela1 ? presaTela1.membros.map((m) => c.telasExtras[m]) : [];
+      ordem.forEach((it) => {
+        if (it.acomp) return;
+        it.membros.forEach((m, j) => {
+          const t = c.telasExtras[m];
+          // a primeira pergunta de cada página continua abrindo página própria no lugar novo
+          lista.push(j === 0 && t.mesmaPagina !== false && lista.length > 0 ? { ...t, mesmaPagina: false } : t);
+        });
+      });
+      const pos = ordem.findIndex((it) => it.acomp);
+      const depois = pos >= 0 ? ordem.slice(pos + 1).find((it) => !it.acomp) : null;
+      return { ...c, telasExtras: lista, acompanhantesAntes: depois ? c.telasExtras[depois.membros[0]]?.id || null : null };
+    });
+    setActiveTab('inicio');
+    setShowOrganizar(false);
+  };
   const numeroDaTela = (i) => paginasExtras.find((pg) => pg.membros.includes(i))?.numero ?? i + baseTela;
   // OLHO: tela oculta não faz parte da pesquisa (o celular pula), mas nada dela é apagado
   const telaOculta = (chave) => {
@@ -1602,6 +1642,18 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
 
             </div>
 
+            {/* Organizar telas: muda a ordem das telas no celular */}
+            <button
+              type="button"
+              onClick={() => setShowOrganizar(true)}
+              className="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-700/40 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition active:scale-95 shadow-sm"
+              title="Mudar a ordem das telas no celular"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Organizar telas</span>
+              <span className="sm:hidden">Ordem</span>
+            </button>
+
             {/* Botão Modelos Prontos */}
             <button
               type="button"
@@ -1637,6 +1689,35 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
           </div>
         </div>
 
+        {showOrganizar && (
+          <OrganizarTelas
+            fixasInicio={['Boas-vindas (espera)', 'Início (botão Começar)', ...(tela1Convertida ? [] : ['Tela 1']), ...(presaTela1 ? [`Tela ${presaTela1.numero} (continua a Tela 1)`] : [])]}
+            fixaFim="Fim (agradecimento)"
+            itens={(() => {
+              // Telas ligadas pelo "Daqui em diante" (continuação das opções da anterior) andam juntas
+              const lista = [];
+              paginasExtras.forEach((pg) => {
+                const t = config.telasExtras[pg.membros[0]];
+                const titulos = pg.membros.map((m) => config.telasExtras[m]?.titulo1 || config.telasExtras[m]?.titulo || '').filter(Boolean);
+                const ant = telaAnterior(config, pg.membros[0]);
+                const dono = ant && ant.aba !== 'tela_1' ? lista[lista.length - 1] : null;
+                if (dono) {
+                  dono.membros = [...dono.membros, ...pg.membros];
+                  dono.rotulo = `${dono.rotulo.split(' a ')[0]} a ${pg.numero}`;
+                  dono.oculta = dono.oculta && pg.membros.every((m) => config.telasExtras[m]?.ativa === false);
+                  return;
+                }
+                lista.push({ id: t.id || `p${pg.membros[0]}`, membros: pg.membros, rotulo: `Tela ${pg.numero}`, detalhe: titulos.join(' · ') || 'Sem pergunta', oculta: pg.membros.every((m) => config.telasExtras[m]?.ativa === false), presaTela1: Boolean(ant && ant.aba === 'tela_1') });
+              });
+              if (presaTela1) lista.shift();
+              if (!semAcompanhantes) lista.splice(Math.max(0, acompPos - (presaTela1 ? 1 : 0)), 0, { id: '__acomp__', acomp: true, rotulo: telaOculta('acompanhantes') ? 'Acompanhantes' : `Tela ${numeroAcomp}`, detalhe: `Quantidade de pessoas · ${[config.pergunta2Titulo, config.pergunta2Titulo2].filter(Boolean).join(' ') || 'Só eu / 1 a 9+'}`, oculta: telaOculta('acompanhantes') });
+              return lista;
+            })()}
+            onSalvar={salvarOrdem}
+            onFechar={() => setShowOrganizar(false)}
+          />
+        )}
+
         {/* ============================================================ */}
         {/* CORPO EM 2 COLUNAS: ESQUERDA (CONFIG) + DIREITA (CELULAR)    */}
         {/* ============================================================ */}
@@ -1666,14 +1747,15 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
               {!tela1Convertida && <Aba ativa={activeTab === 'tela_1'} oculta={telaOculta('tela_1')} onClick={() => setActiveTab('tela_1')} olho={<OlhoTela oculta={telaOculta('tela_1')} rotulo="a Tela 1" onClick={() => alternarTela('tela_1')} />}>
                 Tela 1 <span className="aba-conta">{cardsAtivosP1.length}</span>
               </Aba>}
-              {paginasExtras.map(({ membros, numero: numTela }) => {
+              {paginasExtras.map(({ membros, numero: numTela }, kPag) => {
                 const tela = config.telasExtras[membros[0]];
                 const chave = `extra_${membros[0]}`;
                 const cardsAtivos = (tela.opcoes || []).filter((o) => o.ativo !== false).length;
                 const temConta = membros.length > 1 || ['cards', 'radio', 'checkbox', 'dropdown', 'grade'].includes(tela.tipo || 'cards');
                 return (
+                  <React.Fragment key={tela.id || membros[0]}>
+                  {!semAcompanhantes && kPag === acompPos && abaAcompJsx()}
                   <Aba
-                    key={tela.id || membros[0]}
                     ativa={membros.some((m) => activeTab === `extra_${m}`)}
                     oculta={telaOculta(chave)}
                     onClick={() => abrirPagina(membros)}
@@ -1681,19 +1763,10 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   >
                     Tela {numTela} {temConta && <span className="aba-conta">{membros.length > 1 ? membros.length : cardsAtivos}</span>}
                   </Aba>
+                  </React.Fragment>
                 );
               })}
-              {!semAcompanhantes && (
-              <Aba
-                ativa={activeTab === 'acompanhantes'}
-                oculta={telaOculta('acompanhantes')}
-                titulo="Contagem de pessoas no grupo"
-                onClick={() => setActiveTab('acompanhantes')}
-                olho={<OlhoTela oculta={telaOculta('acompanhantes')} rotulo="a tela de acompanhantes" onClick={() => alternarTela('acompanhantes')} />}
-              >
-                <Users className="w-4 h-4" /> {telaOculta('acompanhantes') ? 'Acompanhantes' : `Tela ${paginasExtras.length + baseTela}`}
-              </Aba>
-              )}
+              {!semAcompanhantes && acompPos >= paginasExtras.length && abaAcompJsx()}
               <Aba ativa={activeTab === 'fim'} onClick={() => setActiveTab('fim')}>Fim</Aba>
 
               {/* Nova tela: sempre visível à direita; as abas rolam por baixo dele */}
@@ -3598,9 +3671,13 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                     indices: membros,
                     rotulo: `Tela ${numero}`
                   })),
-                  ...(semAcompanhantes ? [] : [{ chave: 'acompanhantes', passo: 'acompanhantes', rotulo: 'Acompanhantes' }]),
                   { chave: 'fim', passo: 'final', rotulo: 'Tela final', fixa: true }
-                ].map((t) => ({ ...t, oculta: telaOculta(t.chave) }));
+                ];
+                if (!semAcompanhantes) {
+                  const k = telas.findIndex((t) => t.indices && t.indices[0] === paginasExtras[acompPos]?.membros[0]);
+                  telas.splice(k >= 0 ? k : telas.length - 1, 0, { chave: 'acompanhantes', passo: 'acompanhantes', rotulo: `Tela ${numeroAcomp}` });
+                }
+                telas.forEach((t) => { t.oculta = telaOculta(t.chave); });
 
                 return (
                   <>

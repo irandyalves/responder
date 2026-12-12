@@ -746,6 +746,48 @@ export default function MobileForm({ preview = false }) {
   // Telas extras ativas configuradas pelo admin
   const telasExtrasAtivas = (questionsConfig?.telasExtras || []).filter((t) => t.ativa !== false);
 
+  // ORDEM DAS TELAS depois da Tela 1: as telas extras na ordem da lista, com a tela de quantidade
+  // (acompanhantes) antes da tela escolhida no editor (acompanhantesAntes = id) ou no fim.
+  const mostrarAcomp = questionsConfig?.mostrarTelaAcompanhantes !== false;
+  const acompIdx = (() => {
+    const n = telasExtrasAtivas.length;
+    const todas = questionsConfig?.telasExtras || [];
+    const pos = questionsConfig?.acompanhantesAntes ? todas.findIndex((t) => t?.id === questionsConfig.acompanhantesAntes) : -1;
+    let k = pos < 0 ? n : telasExtrasAtivas.findIndex((t) => todas.indexOf(t) >= pos);
+    if (k < 0) k = n;
+    // nunca no meio de uma página que junta várias perguntas
+    while (k > 0 && k < n && continuaNaMesmaPagina(telasExtrasAtivas[k - 1], telasExtrasAtivas[k])) k++;
+    return k;
+  })();
+  const sequencia = [];
+  for (let i = 0; i <= telasExtrasAtivas.length; i++) {
+    if (mostrarAcomp && i === acompIdx) sequencia.push('acompanhantes');
+    if (i < telasExtrasAtivas.length) sequencia.push(`extra_${i}`);
+  }
+  // quantidade escolhida na tela de acompanhantes (1 = só eu); enviada no fim
+  const qtdRef = useRef(1);
+  // Vai para a tela seguinte da sequência; sem próxima, envia a resposta
+  const seguirDe = (passo, motivo = null) => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prox = sequencia[passo === 'p1' ? 0 : sequencia.indexOf(passo) + 1];
+    if (prox) setCurrentStep(prox);
+    else handleSelectQtd(qtdRef.current, motivo);
+  };
+  // Volta para a tela anterior da sequência (início da página, quando várias perguntas dividem a página)
+  const voltarDe = (passo) => {
+    const ant = sequencia[sequencia.indexOf(passo) - 1];
+    if (!ant) {
+      if (p1Oculta) setJaClicouComecar(false);
+      setCurrentStep('p1');
+      return;
+    }
+    if (ant === 'acompanhantes') { setCurrentStep(ant); return; }
+    let alvo = parseInt(ant.split('_')[1], 10);
+    while (alvo > 0 && continuaNaMesmaPagina(telasExtrasAtivas[alvo - 1], telasExtrasAtivas[alvo])) alvo--;
+    setCurrentStep(`extra_${alvo}`);
+  };
+  const escolherQtd = (n) => { qtdRef.current = n; seguirDe('acompanhantes'); };
+
   // Se o admin ocultar ou mostrar telas no meio da pesquisa, a pessoa continua na mesma pergunta
   const idsTelas = telasExtrasAtivas.map((t) => t.id).join('|');
   const telaAtualRef = useRef({ ids: '', id: null });
@@ -1007,17 +1049,11 @@ export default function MobileForm({ preview = false }) {
     setMotivo(finalMotivo);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (telasExtrasAtivas.length > 0) {
-      setCurrentStep('extra_0');
-    } else if (questionsConfig?.mostrarTelaAcompanhantes !== false) {
-      setCurrentStep('acompanhantes');
-    } else {
-      handleSelectQtd(1, finalMotivo);
-    }
+    seguirDe('p1', finalMotivo);
   };
 
   // Tela 1 oculta: quem cairia nela vai direto para a próxima (nunca envia sozinho)
-  const podePular = telasExtrasAtivas.length > 0 || questionsConfig?.mostrarTelaAcompanhantes !== false;
+  const podePular = sequencia.length > 0;
   const naTela1 = currentStep === 'p1' && (questionsConfig?.mostrarBotaoComecar === false || jaClicouComecar);
   useEffect(() => {
     if (p1Oculta && naTela1 && podePular && sessaoAtiva && !dispositivoBloqueado) avancarDeP1();
@@ -1026,10 +1062,7 @@ export default function MobileForm({ preview = false }) {
 
   // PRÓXIMA na Tela 1: segue sem gravar resposta (mantém a que já tiver sido dada)
   const pularP1 = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (telasExtrasAtivas.length > 0) setCurrentStep('extra_0');
-    else if (questionsConfig?.mostrarTelaAcompanhantes !== false) setCurrentStep('acompanhantes');
-    else handleSelectQtd(1);
+    seguirDe('p1');
   };
 
   // Avançar após selecionar um card na Pergunta 1
@@ -1070,14 +1103,7 @@ export default function MobileForm({ preview = false }) {
       return;
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (telaIndex + 1 < telasExtrasAtivas.length) {
-      setCurrentStep(`extra_${telaIndex + 1}`);
-    } else if (questionsConfig?.mostrarTelaAcompanhantes !== false) {
-      setCurrentStep('acompanhantes');
-    } else {
-      handleSelectQtd(1, motivoRef.current || (cardsAtivosP1.length > 0 ? null : opcao.titulo));
-    }
+    seguirDe(`extra_${telaIndex}`, motivoRef.current || (cardsAtivosP1.length > 0 ? null : opcao.titulo));
   };
 
   // Confirmar resposta da gaveta em tela extra e avançar
@@ -1086,15 +1112,7 @@ export default function MobileForm({ preview = false }) {
     const nextExtras = { ...extrasRef.current, [tela.id]: opcao.titulo };
     setExtras(nextExtras);
     setGavetaRespondidas((prev) => ({ ...prev, [gavetaKey(tela.id, opcao)]: true }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (telaIndex + 1 < telasExtrasAtivas.length) {
-      setCurrentStep(`extra_${telaIndex + 1}`);
-    } else if (questionsConfig?.mostrarTelaAcompanhantes !== false) {
-      setCurrentStep('acompanhantes');
-    } else {
-      handleSelectQtd(1, motivoRef.current || (cardsAtivosP1.length > 0 ? null : opcao.titulo));
-    }
+    seguirDe(`extra_${telaIndex}`, motivoRef.current || (cardsAtivosP1.length > 0 ? null : opcao.titulo));
   };
 
   // Monta as respostas com NOMES legíveis (título da pergunta), na ordem das telas.
@@ -1369,7 +1387,7 @@ export default function MobileForm({ preview = false }) {
   }
 
   const etapas = telasExtrasAtivas.length + (p1Oculta ? 0 : 1) + (questionsConfig?.mostrarTelaAcompanhantes !== false ? 1 : 0);
-  const progresso = (currentStep === 'p1' ? 1 : currentStep === 'acompanhantes' ? etapas : parseInt(currentStep.split('_')[1], 10) + 2) / Math.max(1, etapas + 1);
+  const progresso = (currentStep === 'p1' ? 1 : sequencia.indexOf(currentStep) + (p1Oculta ? 1 : 2)) / Math.max(1, etapas + 1);
 
   // Cabeçalho preso no alto: só onde há título (não na capa nem em página com várias perguntas)
   const cabecalhoTravado = questionsConfig?.travarCabecalho !== false &&
@@ -1786,27 +1804,10 @@ export default function MobileForm({ preview = false }) {
               setTextos((prev) => ({ ...prev, [tela.id]: valorSalvo }));
             }
             setCampoObrigatorioErro(null);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (proximoIdx < telasExtrasAtivas.length) {
-              setCurrentStep(`extra_${proximoIdx}`);
-            } else if (questionsConfig?.mostrarTelaAcompanhantes !== false) {
-              setCurrentStep('acompanhantes');
-            } else {
-              handleSelectQtd(1, motivoRef.current || (cardsAtivosP1.length > 0 ? null : 'Participante'));
-            }
+            seguirDe(`extra_${proximoIdx - 1}`, motivoRef.current || (cardsAtivosP1.length > 0 ? null : 'Participante'));
           };
 
-          const voltarParaAnterior = () => {
-            if (idx === 0) {
-              if (p1Oculta) setJaClicouComecar(false);
-              setCurrentStep('p1');
-            } else {
-              // volta para o INÍCIO da página anterior
-              let alvo = idx - 1;
-              while (alvo > 0 && continuaNaMesmaPagina(telasExtrasAtivas[alvo - 1], telasExtrasAtivas[alvo])) alvo--;
-              setCurrentStep(`extra_${alvo}`);
-            }
-          };
+          const voltarParaAnterior = () => voltarDe(`extra_${idx}`);
 
           const confirmarDentro = (t, v) => {
             if (grupo.length > 1) {
@@ -2405,7 +2406,7 @@ export default function MobileForm({ preview = false }) {
         {/* ============================================================ */}
         {currentStep === 'acompanhantes' && (
           <div className="fade-in">
-            <BotaoSoEu config={questionsConfig} className={efeitoClique('qtd_1')} onClick={() => comFeedback('qtd_1', () => handleSelectQtd(1))} />
+            <BotaoSoEu config={questionsConfig} className={efeitoClique('qtd_1')} onClick={() => comFeedback('qtd_1', () => escolherQtd(1))} />
             <DivisorQtd config={questionsConfig} />
 
             {/* Grid: quantas pessoas vieram JUNTO (1 a 9+). Grava o total = a própria pessoa + acompanhantes */}
@@ -2434,7 +2435,7 @@ export default function MobileForm({ preview = false }) {
                 return (
                   <button
                     key={op.valor}
-                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 9 ? setQtdGrande(9) : handleSelectQtd(op.valor + 1)))}
+                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 9 ? setQtdGrande(9) : escolherQtd(op.valor + 1)))}
                     style={{ 
                       minHeight: `${btnAltura}px`, 
                       width: btnLargura,
@@ -2470,7 +2471,7 @@ export default function MobileForm({ preview = false }) {
                     <span className="w-20 text-5xl font-black text-amber-400 tabular-nums">{qtdGrande}</span>
                     <button type="button" onClick={() => setQtdGrande((n) => Math.min(99, n + 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">+</button>
                   </div>
-                  <button type="button" onClick={() => { const n = qtdGrande; setQtdGrande(null); handleSelectQtd(Math.min(100, n + 1)); }} className="w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider">Confirmar</button>
+                  <button type="button" onClick={() => { const n = qtdGrande; setQtdGrande(null); escolherQtd(Math.min(100, n + 1)); }} className="w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider">Confirmar</button>
                   <button type="button" onClick={() => setQtdGrande(null)} className="text-xs text-slate-400">Cancelar</button>
                 </div>
               </div>
@@ -2480,12 +2481,7 @@ export default function MobileForm({ preview = false }) {
             <RodapeSetas
               seta={configSeta(lerGeral(questionsConfig, null, 'seta'))}
               aceso={clicado === 'voltar_acomp' ? 'anterior' : ''}
-              onAnterior={() => comFeedback('voltar_acomp', () => {
-                let alvo = telasExtrasAtivas.length - 1;
-                while (alvo > 0 && continuaNaMesmaPagina(telasExtrasAtivas[alvo - 1], telasExtrasAtivas[alvo])) alvo--;
-                if (alvo < 0 && p1Oculta) setJaClicouComecar(false);
-                setCurrentStep(alvo >= 0 ? `extra_${alvo}` : 'p1');
-              })}
+              onAnterior={() => comFeedback('voltar_acomp', () => voltarDe('acompanhantes'))}
             />
           </div>
         )}
