@@ -40,7 +40,7 @@
 .ac-roda { animation: ac-roda 1s linear infinite; }
 
 /* corpo */
-.ac-corpo { display: grid; grid-template-columns: 264px minmax(0, 1fr) 232px; height: clamp(500px, calc(100vh - 290px), 820px); min-height: 0; }
+.ac-corpo { display: grid; grid-template-columns: 264px minmax(0, 1fr) 232px; height: clamp(300px, calc(50vh - 145px), 420px); min-height: 0; }
 .ac-cheia { border: 0; border-radius: 0; height: 100vh; }
 .ac-cheia .ac-corpo { flex: 1; height: auto; grid-template-columns: 300px minmax(0, 1fr) 270px; }
 .ac-cheia .ac-indice, .ac-cheia .ac-feed { font-size: 15px; }
@@ -160,11 +160,12 @@
 
 /* 3D */
 .ac-palco-area:has(.ac-palco-3d) { padding: 0 0 8px; overflow: hidden; }
-.ac-palco-3d { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 33%); }
+.ac-palco-3d { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 560px) minmax(230px, 360px); justify-content: start; gap: 8px; }
+.ac-cheia .ac-palco-3d { grid-template-columns: minmax(0, 1fr) minmax(230px, 33%); justify-content: stretch; }
 .ac-palco-cena { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .ac-palco-cena .ac-notas { position: absolute; left: 20px; top: 0; z-index: 2; right: 12px; }
 .ac-palco-3d > .ac-legenda { align-self: center; padding-right: 14px; }
-.ac3d { position: relative; flex: 1; min-height: 240px; overflow: hidden; }
+.ac3d { position: relative; flex: 1; min-height: 200px; overflow: hidden; }
 .ac3d-tela { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 90%, transparent); }
 .ac3d-tela:active { cursor: grabbing !important; }
 .ac3d-rotulos { position: absolute; inset: 0; pointer-events: none; }
