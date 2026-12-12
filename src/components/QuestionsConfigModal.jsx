@@ -3606,25 +3606,8 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                   <>
                     {telas.map((tl) => {
                       const olho = tl.fixa ? null : <OlhoTela oculta={tl.oculta} rotulo={tl.rotulo} onClick={() => alternarTela(tl.chave, tl.indices)} />;
-                      if (tl.oculta) {
-                        const sel = (tl.membros || [tl.chave]).includes(activeTab);
-                        return (
-                          <div key={`prev_off_${tl.chave}`} data-preview="1" className="w-full flex flex-col items-center gap-1.5 p-0.5">
-                            <button
-                              type="button"
-                              onClick={() => (tl.indices ? abrirPagina(tl.indices) : setActiveTab(tl.chave))}
-                              className={`w-full max-w-[260px] aspect-[9/16] rounded-3xl border border-dashed flex flex-col items-center justify-center gap-3 p-4 text-center text-xs transition ${sel ? 'border-slate-200 text-slate-200' : 'border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300'}`}
-                            >
-                              <EyeOff className="w-8 h-8" />
-                              <span>Oculta: o celular pula esta tela</span>
-                            </button>
-                            <span className="flex items-center gap-1">
-                              <span className={`text-xs line-through ${sel ? 'text-white font-semibold' : 'text-slate-500'}`}>{tl.rotulo}</span>
-                              {olho}
-                            </span>
-                          </div>
-                        );
-                      }
+                      // Tela oculta não aparece na prévia (já está marcada como oculta nas abas)
+                      if (tl.oculta) return null;
                       return (
                       <PreviewCelular
                         acao={olho}
