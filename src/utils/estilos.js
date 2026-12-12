@@ -148,6 +148,23 @@ const hexDe = (lista, id) => (id && id !== 'padrao' ? lista.find((c) => c.id ===
 const rgbDe = (hex) => (/^#[0-9a-f]{6}$/i.test(hex || '') ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ') : undefined);
 
 export const corLinhaHex = (id) => hexDe(CORES_LINHA, id);
+// Cores da barra animada da tela de espera
+export const CORES_BARRA_ESPERA = [
+  { id: 'original', label: 'Original', hex: 'linear-gradient(90deg,#fbbf24,#34d399,#38bdf8)' },
+  { id: 'arcoiris', label: 'Arco-íris', hex: 'linear-gradient(90deg,#f43f5e,#f59e0b,#facc15,#34d399,#38bdf8,#a78bfa)' },
+  { id: 'fogo', label: 'Fogo', hex: 'linear-gradient(90deg,#ef4444,#f97316,#fbbf24)' },
+  { id: 'oceano', label: 'Oceano', hex: 'linear-gradient(90deg,#22d3ee,#3b82f6,#6366f1)' },
+  { id: 'aurora', label: 'Aurora', hex: 'linear-gradient(90deg,#34d399,#22d3ee,#a78bfa)' },
+  { id: 'por_do_sol', label: 'Pôr do sol', hex: 'linear-gradient(90deg,#f472b6,#fb923c,#facc15)' },
+  { id: 'dourado', label: 'Dourado', hex: '#fbbf24' },
+  { id: 'verde', label: 'Verde', hex: '#34d399' },
+  { id: 'azul', label: 'Azul', hex: '#38bdf8' },
+  { id: 'roxo', label: 'Roxo', hex: '#a78bfa' },
+  { id: 'rosa', label: 'Rosa', hex: '#f472b6' },
+  { id: 'vermelho', label: 'Vermelho', hex: '#ef4444' },
+  { id: 'branco', label: 'Branco', hex: '#ffffff' }
+];
+export const barraEsperaFundo = (id) => (CORES_BARRA_ESPERA.find((c) => c.id === id) || CORES_BARRA_ESPERA[0]).hex;
 // Borda que vai afinando e some em um lado (o desenho fica em index.css, no ::before de quem tem --borda-cor)
 export const LADOS_BORDA = [
   { id: 'inteira', label: 'Borda inteira' },

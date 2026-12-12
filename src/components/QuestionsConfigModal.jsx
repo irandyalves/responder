@@ -54,7 +54,7 @@ import {
 import GaleriaTemas from './GaleriaTemas';
 import { aplicarTema } from '../utils/temas';
 import { configSeta, CORES_SETA, DESENHOS_SETA } from '../utils/setas';
-import { corLinhaHex, soComuns, CAPA_LARGURA_MIN, raioCapa, LINHAS_CAPA, ordemCapa, permutar, reordenar, textoCapa, alturaFaixa, FAIXA_MAX, FAIXA_MIN, gravarFaixaPadrao, lerGeral, gravarHerdado, herdaEstilo, ligarHeranca, semCamposHerdados, telaP1Cantos, CORES_BOTAO, CORES_LINHA, CORES_TEXTO_BOTAO, CARD_ESPACO_PADRAO, raiosCard, linhasCapa, alturaCard, CAPA_ESPACO_PADRAO, CARD_ALTURA_MAX, CARD_ALTURA_MIN, espacos, continuaNaMesmaPagina, extrairEstilo, aplicarEstilo, getFaixaFundoClass, estiloLinhas, pesoFonte, corGradeSelecionada, getCorTextoLinhaClass, getAlinhamentoClass, getCaptionFundoClass, parseScaleLegendItems, getEfeitoStyle, CORES_TEXTO_LINHAS, ALINHAMENTOS_TEXTO, FUNDOS_CAPTION } from '../utils/estilos';
+import { corLinhaHex, soComuns, CAPA_LARGURA_MIN, raioCapa, LINHAS_CAPA, ordemCapa, permutar, reordenar, textoCapa, alturaFaixa, FAIXA_MAX, FAIXA_MIN, gravarFaixaPadrao, lerGeral, gravarHerdado, herdaEstilo, ligarHeranca, semCamposHerdados, telaP1Cantos, CORES_BOTAO, CORES_LINHA, CORES_TEXTO_BOTAO, CARD_ESPACO_PADRAO, raiosCard, linhasCapa, alturaCard, CAPA_ESPACO_PADRAO, CARD_ALTURA_MAX, CARD_ALTURA_MIN, espacos, continuaNaMesmaPagina, extrairEstilo, aplicarEstilo, getFaixaFundoClass, estiloLinhas, pesoFonte, corGradeSelecionada, getCorTextoLinhaClass, getAlinhamentoClass, getCaptionFundoClass, parseScaleLegendItems, getEfeitoStyle, CORES_TEXTO_LINHAS, ALINHAMENTOS_TEXTO, FUNDOS_CAPTION, CORES_BARRA_ESPERA } from '../utils/estilos';
 import ImportadorIA from './ImportadorIA';
 import RecuperarVersao from './RecuperarVersao';
 import { juntarComAnterior, telaAnterior } from '../utils/juntarTelas';
@@ -1794,7 +1794,26 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                       onItalico: (v) => setCampo(`esperaLinha${n}Italico`, v),
                       espaco: Number(config[`esperaLinha${n}Espaco`] ?? (n === '3' ? 0 : 4)),
                       onEspaco: (v) => setCampo(`esperaLinha${n}Espaco`, v)
-                    }))}
+                    })).concat([
+                      { separador: true, rotulo: 'Barra', ligado: config.esperaBarra !== false, onLigado: (v) => setCampo('esperaBarra', v) },
+                      {
+                        rotulo: 'Aviso',
+                        fixa: true,
+                        texto: config.esperaAviso ?? 'A tela mudará automaticamente assim que o admin liberar',
+                        onTexto: (v) => setCampo('esperaAviso', v),
+                        tamanho: config.esperaAvisoTamanho || 11,
+                        min: 9,
+                        max: 22,
+                        onTamanho: (v) => setCampo('esperaAvisoTamanho', v),
+                        cor: config.esperaAvisoCor || 'cinza',
+                        onCor: (v) => setCampo('esperaAvisoCor', v),
+                        familia: config.esperaAvisoFamilia,
+                        onFamilia: (v) => setCampo('esperaAvisoFamilia', v),
+                        italico: config.esperaAvisoItalico,
+                        onItalico: (v) => setCampo('esperaAvisoItalico', v),
+                        extra: config.esperaBarra !== false && <Cores rotulo="Barra" opcoes={CORES_BARRA_ESPERA} campo="hex" valor={config.esperaBarraCor || 'original'} onChange={(v) => setCampo('esperaBarraCor', v)} />
+                      }
+                    ])}
                   />
 
                   <div className="pt-4 border-t border-dashed border-slate-600">

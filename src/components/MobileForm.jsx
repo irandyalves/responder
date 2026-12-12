@@ -54,7 +54,7 @@ import { IconeGmail, IconeWhatsApp } from './IconesMarca';
 import { camposDoTexto, exemploDe, linhasFinais } from '../utils/telaFinal';
 import { carregarFonteTema, classeTema } from '../utils/temas';
 import { carregarFontes, fontesEmUso } from '../utils/fontes';
-import { fonteEBorda, partesTitulo, subtituloRepeteLegenda, corLinhaHex, corTextoHex, lerGeral, caixaAlta, telaP1Cantos, estiloBotao, cantosCard, CARD_ESPACO_PADRAO, faixaEstilo, linhasCapa, medidasCard, espacos, getFaixaFundoClass, estiloLinhas, pesoFonte, corGradeSelecionada, getEfeitoStyle, getCorTextoLinhaClass, getAlinhamentoClass, getCaptionFundoClass, parseScaleLegendItems } from '../utils/estilos';
+import { fonteEBorda, partesTitulo, subtituloRepeteLegenda, corLinhaHex, corTextoHex, lerGeral, caixaAlta, telaP1Cantos, estiloBotao, cantosCard, CARD_ESPACO_PADRAO, faixaEstilo, linhasCapa, medidasCard, espacos, getFaixaFundoClass, estiloLinhas, pesoFonte, corGradeSelecionada, getEfeitoStyle, getCorTextoLinhaClass, barraEsperaFundo, getAlinhamentoClass, getCaptionFundoClass, parseScaleLegendItems } from '../utils/estilos';
 
 const DISPOSITIVO_BLOQUEADO_KEY = 'presenca_dispositivo_bloqueado_voto';
 const DISPOSITIVO_VOTO_TIME_KEY = 'presenca_dispositivo_hora_voto';
@@ -1334,12 +1334,19 @@ export default function MobileForm({ preview = false }) {
 
           {/* Barra de Progresso e Aviso de Mudança Automática */}
           <div className="w-full pt-1 space-y-2">
-            <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
-              <div className="bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 h-full w-2/3 rounded-full animate-pulse mx-auto" />
-            </div>
-            <p className="text-[11px] text-slate-400 font-medium">
-              A tela mudará automaticamente assim que o admin liberar
-            </p>
+            {questionsConfig.esperaBarra !== false && (
+              <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                <div className="h-full w-2/3 rounded-full animate-pulse mx-auto" style={{ background: barraEsperaFundo(questionsConfig.esperaBarraCor) }} />
+              </div>
+            )}
+            {String(questionsConfig.esperaAviso ?? 'A tela mudará automaticamente assim que o admin liberar').trim() && (
+              <p
+                style={{ fontSize: `${questionsConfig.esperaAvisoTamanho || 11}px`, ...fonteEBorda(questionsConfig, 'esperaAviso', false) }}
+                className={`font-medium leading-snug ${getCorTextoLinhaClass(questionsConfig.esperaAvisoCor, 'text-slate-400')}`}
+              >
+                {questionsConfig.esperaAviso ?? 'A tela mudará automaticamente assim que o admin liberar'}
+              </p>
+            )}
           </div>
 
         </div>
