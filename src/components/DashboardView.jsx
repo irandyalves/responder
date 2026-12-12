@@ -39,7 +39,7 @@ import {
   Download,
   RotateCcw,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react';
 import QuestionsConfigModal from './QuestionsConfigModal';
 import FirebaseConfigModal from './FirebaseConfigModal';
 import ImportadorIA from './ImportadorIA';
@@ -1451,6 +1451,30 @@ export default function DashboardView({ onChangeView }) {
                       <p className="text-[11px] text-slate-400 leading-relaxed">
                         Este código aponta diretamente para o formulário de <strong>{eventoTitulo}</strong>. Nunca expira e pode ser impresso em cartazes ou folhas.
                       </p>
+                      {/* Baixar em alta resolução (1024 px, com margem branca) */}
+                      <div className="hidden" aria-hidden="true">
+                        <QRCodeCanvas id="qr-download" value={linkMobile} size={1024} level="H" marginSize={4} bgColor="#ffffff" fgColor="#000000" />
+                      </div>
+                      <div className="flex gap-2 pt-1">
+                        {[['png', 'PNG'], ['jpg', 'JPG']].map(([ext, nome]) => (
+                          <button
+                            key={ext}
+                            type="button"
+                            onClick={() => {
+                              const canvas = document.getElementById('qr-download');
+                              if (!canvas) return;
+                              const a = document.createElement('a');
+                              const base = (eventoTitulo || 'evento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+                              a.href = canvas.toDataURL(ext === 'jpg' ? 'image/jpeg' : 'image/png', 0.95);
+                              a.download = `qrcode-${base || 'evento'}.${ext}`;
+                              a.click();
+                            }}
+                            className="flex-1 min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-emerald-500/50 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                          >
+                            <Download className="w-3.5 h-3.5" /> Baixar {nome}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
