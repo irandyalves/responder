@@ -2404,7 +2404,7 @@ export default function MobileForm({ preview = false }) {
             <BotaoSoEu config={questionsConfig} className={efeitoClique('qtd_1')} onClick={() => comFeedback('qtd_1', () => handleSelectQtd(1))} />
             <DivisorQtd config={questionsConfig} />
 
-            {/* Grid dos Botões 1 a 9+ */}
+            {/* Grid: quantas pessoas vieram JUNTO (1 a 9+). Grava o total = pessoa + acompanhantes */}
             <div className="grid grid-cols-3 gap-3.5 mb-4">
               {[
                 { valor: 1, label: '1' },
@@ -2430,7 +2430,7 @@ export default function MobileForm({ preview = false }) {
                 return (
                   <button
                     key={op.valor}
-                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 9 ? setQtdGrande(9) : handleSelectQtd(op.valor)))}
+                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 9 ? setQtdGrande(9) : handleSelectQtd(op.valor + 1)))}
                     style={{ 
                       minHeight: `${btnAltura}px`, 
                       width: btnLargura,
@@ -2460,13 +2460,13 @@ export default function MobileForm({ preview = false }) {
             {qtdGrande !== null && (
               <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-6" onClick={() => setQtdGrande(null)}>
                 <div className="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 text-center" onClick={(e) => e.stopPropagation()}>
-                  <p className="font-black text-white text-lg">Quantas pessoas?</p>
+                  <p className="font-black text-white text-lg">Quantas pessoas vieram com você?</p>
                   <div className="flex items-center justify-center gap-4">
                     <button type="button" onClick={() => setQtdGrande((n) => Math.max(9, n - 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">−</button>
                     <span className="w-20 text-5xl font-black text-amber-400 tabular-nums">{qtdGrande}</span>
                     <button type="button" onClick={() => setQtdGrande((n) => Math.min(100, n + 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">+</button>
                   </div>
-                  <button type="button" onClick={() => { const n = qtdGrande; setQtdGrande(null); handleSelectQtd(n); }} className="w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider">Confirmar</button>
+                  <button type="button" onClick={() => { const n = qtdGrande; setQtdGrande(null); handleSelectQtd(n + 1); }} className="w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider">Confirmar</button>
                   <button type="button" onClick={() => setQtdGrande(null)} className="text-xs text-slate-400">Cancelar</button>
                 </div>
               </div>
