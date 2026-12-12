@@ -941,7 +941,9 @@ export default function MobileForm({ preview = false }) {
             value={valAtual}
             onChange={(e) => setGavetas((prev) => ({ ...prev, [gk]: e.target.value }))}
             placeholder={g.placeholder || 'Digite sua resposta...'}
-            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none"
+            autoFocus
+            style={{ fontSize: '15.4px', paddingTop: '13.2px', paddingBottom: '13.2px' }}
+            className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none transition"
           />
         ) : (
           <textarea
@@ -949,7 +951,9 @@ export default function MobileForm({ preview = false }) {
             value={valAtual}
             onChange={(e) => setGavetas((prev) => ({ ...prev, [gk]: e.target.value }))}
             placeholder={g.placeholder || 'Digite aqui sua resposta, pedido ou comentário...'}
-            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none transition resize-none shadow-inner"
+            autoFocus
+            style={{ fontSize: '15.4px', paddingTop: '13.2px', paddingBottom: '13.2px' }}
+            className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none transition resize-none shadow-inner"
           />
         )}
 
