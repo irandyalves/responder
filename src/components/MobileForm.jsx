@@ -458,7 +458,7 @@ export default function MobileForm({ preview = false }) {
   const [erroEnvio, setErroEnvio] = useState('');
   const [envioPendente, setEnvioPendente] = useState(false);
   const [linkGrupo, setLinkGrupo] = useState(() => lerLinkGrupo(activeEventId));
-  // "+10": abre um seletor para informar o número exato (antes gravava só 10)
+  // "9+": abre um seletor para informar o número exato (antes gravava só 10)
   const [qtdGrande, setQtdGrande] = useState(null);
   const enviandoRef = useRef(false);
   const ultimoEnvioRef = useRef(null);
@@ -2404,9 +2404,10 @@ export default function MobileForm({ preview = false }) {
             <BotaoSoEu config={questionsConfig} className={efeitoClique('qtd_1')} onClick={() => comFeedback('qtd_1', () => handleSelectQtd(1))} />
             <DivisorQtd config={questionsConfig} />
 
-            {/* Grid dos Botões 2 a +10 */}
+            {/* Grid dos Botões 1 a 9+ */}
             <div className="grid grid-cols-3 gap-3.5 mb-4">
               {[
+                { valor: 1, label: '1' },
                 { valor: 2, label: '2' },
                 { valor: 3, label: '3' },
                 { valor: 4, label: '4' },
@@ -2414,8 +2415,7 @@ export default function MobileForm({ preview = false }) {
                 { valor: 6, label: '6' },
                 { valor: 7, label: '7' },
                 { valor: 8, label: '8' },
-                { valor: 9, label: '9' },
-                { valor: 10, label: '+10' },
+                { valor: 9, label: '9+' },
               ].map((op) => {
                 const btnCorCls = BTN_QTD_CLASSES[questionsConfig?.btnQtdCor] || BTN_QTD_CLASSES.slate;
                 const numCorCls = BTN_NUM_CLASSES[questionsConfig?.btnQtdCorNumero] || 'text-white';
@@ -2430,7 +2430,7 @@ export default function MobileForm({ preview = false }) {
                 return (
                   <button
                     key={op.valor}
-                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 10 ? setQtdGrande(10) : handleSelectQtd(op.valor)))}
+                    onClick={() => comFeedback(`qtd_${op.valor}`, () => (op.valor === 9 ? setQtdGrande(9) : handleSelectQtd(op.valor)))}
                     style={{ 
                       minHeight: `${btnAltura}px`, 
                       width: btnLargura,
@@ -2450,7 +2450,7 @@ export default function MobileForm({ preview = false }) {
                       style={{ fontSize: `${descFonte}px` }}
                       className={`font-bold transition-colors mt-1 ${descCorCls}`}
                     >
-                      {op.valor === 10 ? 'Pessoas +' : 'Pessoas'}
+                      {op.valor === 1 ? 'Pessoa' : op.valor === 9 ? 'Pessoas +' : 'Pessoas'}
                     </span>
                   </button>
                 );
@@ -2462,7 +2462,7 @@ export default function MobileForm({ preview = false }) {
                 <div className="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 text-center" onClick={(e) => e.stopPropagation()}>
                   <p className="font-black text-white text-lg">Quantas pessoas?</p>
                   <div className="flex items-center justify-center gap-4">
-                    <button type="button" onClick={() => setQtdGrande((n) => Math.max(10, n - 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">−</button>
+                    <button type="button" onClick={() => setQtdGrande((n) => Math.max(9, n - 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">−</button>
                     <span className="w-20 text-5xl font-black text-amber-400 tabular-nums">{qtdGrande}</span>
                     <button type="button" onClick={() => setQtdGrande((n) => Math.min(100, n + 1))} className="w-14 h-14 rounded-2xl bg-slate-800 text-white text-3xl font-black active:scale-95">+</button>
                   </div>
