@@ -60,9 +60,6 @@ export default function BotaoSoEu({ config, className = '', onClick }) {
           </h3>
         </div>
       </div>
-      <div style={estiloSelo} className="t-selo w-12 h-12 rounded-2xl bg-emerald-950/70 border-2 border-emerald-400/50 flex items-center justify-center text-emerald-300 font-black text-2xl shadow-inner">
-        1
-      </div>
     </button>
   );
 }
