@@ -138,7 +138,7 @@ export function EnviarImagem({ config, setCampo, prefixo, rotulo = 'Enviar image
 }
 
 // Foto que cobre o fundo da tela, com escurecimento para o texto continuar legível
-export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fundo' }) {
+export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fundo', todas = false }) {
   const entrada = useRef(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
@@ -173,7 +173,7 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
         </button>
       ) : (
         <div className="flex items-start gap-3">
-          <div className="relative w-20 h-32 shrink-0 rounded-lg overflow-hidden bg-slate-950">
+          <div className="relative w-20 h-32 shrink-0 rounded-lg overflow-hidden bg-slate-950 isolate">
             <img src={foto} alt="Prévia do fundo" className="w-full h-full object-cover" style={efeito.imagem} />
             <span className="absolute inset-0" style={efeito.camada} />
             <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 p-1 bg-gradient-to-t from-slate-950/90 to-transparent">
@@ -188,6 +188,8 @@ export function FundoImagem({ config, setCampo, prefixo, titulo = 'Imagem de fun
             <Segmentos rotulo="Degradê" opcoes={TIPOS_DEGRADE} valor={tipo} onChange={(v) => setCampo(`${prefixo}Tipo`, v)} />
             {tipo === 'linear' && <Segmentos rotulo="Direção" opcoes={DIRECOES_DEGRADE} valor={config[`${prefixo}Direcao`] || 'bottom'} onChange={(v) => setCampo(`${prefixo}Direcao`, v)} />}
             {tipo !== 'nenhum' && <MiniSlider rotulo="Transparência" valor={Number(config[`${prefixo}Suave`] ?? 50)} min={5} max={100} unidade="%" onChange={(v) => setCampo(`${prefixo}Suave`, v)} />}
+            <MiniSlider rotulo="Tamanho" valor={Number(config[`${prefixo}Zoom`] ?? 100)} min={50} max={250} passo={5} unidade="%" onChange={(v) => setCampo(`${prefixo}Zoom`, v)} />
+            {todas && <Chave rotulo="Exibir em todas as telas" valor={Boolean(config[`${prefixo}Todas`])} onChange={(v) => setCampo(`${prefixo}Todas`, v)} />}
           </div>
           <div className="grid grid-cols-4 gap-1.5 shrink-0" role="group" aria-label="Cor do degradê">
               {CORES_DEGRADE.map((c) => (

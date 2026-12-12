@@ -1729,7 +1729,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                 <div className="painel-tela">
                   <TopoPainel titulo="Boas-vindas" slot={setSlotAcoes} />
                   <div className="grid gap-3 grid-cols-1 sm:grid-cols-[13fr_7fr] items-start">
-                  <FundoImagem config={config} setCampo={setCampo} prefixo="esperaFundo" />
+                  <FundoImagem config={config} setCampo={setCampo} prefixo="esperaFundo" todas />
                   <Secao titulo="Ícone animado">
                     <div className="flex flex-wrap gap-1">
                       {[...ICONES_ESPERA, { id: 'meu', label: 'Meu ícone' }].map((ic) => {

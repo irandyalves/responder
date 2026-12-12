@@ -39,10 +39,18 @@ const ler = (config, prefixo) => ({
 export function estiloFundo(config, prefixo) {
   const f = ler(config, prefixo);
   const inicio = Math.max(0, 100 - f.suave); // até aqui a foto fica inteira
+  // Acima de 50% a parte inteira também vai sumindo: em 100% a foto não aparece mais
+  const alfa = Math.max(0, Math.min(1, 2 - f.suave / 50));
+  const cheio = `rgba(0,0,0,${alfa})`;
   let mascara;
-  if (f.tipo === 'linear') mascara = `linear-gradient(to ${f.direcao}, #000 ${inicio}%, transparent 100%)`;
-  if (f.tipo === 'radial') mascara = `radial-gradient(ellipse at center, #000 ${inicio * 0.7}%, transparent 100%)`;
-  const imagem = mascara ? { WebkitMaskImage: mascara, maskImage: mascara } : {};
+  if (f.tipo === 'linear') mascara = `linear-gradient(to ${f.direcao}, ${cheio} ${inicio}%, transparent 100%)`;
+  if (f.tipo === 'radial') mascara = `radial-gradient(ellipse at center, ${cheio} ${inicio * 0.7}%, transparent 100%)`;
+  const zoom = Number(config[`${prefixo}Zoom`] ?? 100) / 100;
+  const imagem = {
+    ...(mascara ? { WebkitMaskImage: mascara, maskImage: mascara } : {}),
+    ...(zoom !== 1 ? { transform: `scale(${zoom})` } : {}),
+    ...(f.tipo !== 'nenhum' && f.suave >= 100 ? { opacity: 0 } : {})
+  };
 
   const escuro = `rgba(2,6,23,${f.escuro / 100})`;
   const camadas = [`linear-gradient(${escuro}, ${escuro})`];

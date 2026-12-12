@@ -28,6 +28,19 @@ import confetti from 'canvas-confetti';
 import IconeEspera from './IconeEspera';
 import EscalaVisual, { ESCALA_COM_VALOR_INICIAL, instrucaoDaEscala } from './EscalaVisual';
 import { estiloFundo } from '../utils/fundo';
+
+// Imagem de fundo da espera; com "Exibir em todas as telas" aparece também nas demais.
+// Fica fixa atrás do conteúdo (z -1 dentro da tela isolada).
+function FundoTela({ config, sempre = false }) {
+  if (!config?.esperaFundo || (!sempre && !config.esperaFundoTodas)) return null;
+  const efeito = estiloFundo(config, 'esperaFundo');
+  return (
+    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+      <img src={config.esperaFundo} alt="" className="w-full h-full object-cover" style={efeito.imagem} />
+      <div className="absolute inset-0" style={efeito.camada} />
+    </div>
+  );
+}
 import { 
   registrarPresenca, 
   escutarTituloEvento, 
@@ -1227,7 +1240,8 @@ export default function MobileForm({ preview = false }) {
   // ==============================================================
   if (enviando || erroEnvio) {
     return (
-      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none t-pagina ${temaCls}`}>
+      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative isolate t-pagina ${temaCls}`}>
+        <FundoTela config={questionsConfig} />
         <div className="t-painel w-full max-w-sm bg-slate-900/95 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-5">
           {enviando ? (
             <>
@@ -1264,7 +1278,8 @@ export default function MobileForm({ preview = false }) {
 
   if (isVotadoNesteEvento) {
     return (
-      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none fade-in t-pagina ${temaCls}`}>
+      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none fade-in relative isolate t-pagina ${temaCls}`}>
+        <FundoTela config={questionsConfig} />
         <IconeFinalFora config={questionsConfig} onde="acima" />
         <div className="t-painel w-full max-w-sm bg-slate-900/95 border border-slate-800/80 rounded-3xl p-8 shadow-2xl relative overflow-hidden space-y-6">
           <div className="absolute -top-20 -right-20 w-44 h-44 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -1293,14 +1308,9 @@ export default function MobileForm({ preview = false }) {
   // ==============================================================
   if (!sessaoAtiva) {
     return (
-      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none animate-fade-in relative overflow-hidden t-pagina ${temaCls}`}>
+      <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none animate-fade-in relative isolate overflow-hidden t-pagina ${temaCls}`}>
         {/* Imagem de fundo escolhida no editor, com escurecimento */}
-        {questionsConfig.esperaFundo && (
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <img src={questionsConfig.esperaFundo} alt="" className="w-full h-full object-cover" style={estiloFundo(questionsConfig, 'esperaFundo').imagem} />
-            <div className="absolute inset-0" style={estiloFundo(questionsConfig, 'esperaFundo').camada} />
-          </div>
-        )}
+        <FundoTela config={questionsConfig} sempre />
         {/* Luzes decorativas de fundo */}
         <div className="absolute -top-32 -right-32 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -1369,7 +1379,8 @@ export default function MobileForm({ preview = false }) {
   // FLUXO PRINCIPAL: TELAS 1, 2, 3, 4, 5
   // ==============================================================
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-4 sm:p-6 max-w-md mx-auto t-pagina ${temaCls}`}>
+    <div className={`min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-4 sm:p-6 max-w-md mx-auto relative isolate t-pagina ${temaCls}`}>
+      <FundoTela config={questionsConfig} />
       
       {/* ============================================================ */}
       {/* CABEÇALHO DA ETAPA ATUAL                                     */}
