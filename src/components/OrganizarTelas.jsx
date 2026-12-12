@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, EyeOff, GripVertical, Lock, X } from 'lucide-react'
  * Janela "Organizar telas": muda a ordem das telas do celular.
  * Boas-vindas, Início e Tela 1 ficam no começo e a tela final no fim (cadeado).
  * Entre elas, as páginas de perguntas e a tela de quantidade podem ir para qualquer posição.
- * itens: [{ id, rotulo, detalhe, oculta, membros (índices em telasExtras) | acomp: true }]
+ * itens: [{ id, rotulo, detalhe, oculta, membros (índices em telasExtras), subs (continuações) | acomp: true }]
  * onSalvar(ordem) recebe os itens na ordem nova.
  */
 export default function OrganizarTelas({ itens, fixasInicio, fixaFim, onSalvar, onFechar }) {
@@ -61,6 +61,16 @@ export default function OrganizarTelas({ itens, fixasInicio, fixaFim, onSalvar, 
               <div className="flex-1 min-w-0">
                 <div className={`text-sm font-semibold truncate ${it.oculta ? 'text-slate-500 line-through' : 'text-white'}`}>{it.rotulo}</div>
                 {it.detalhe && <div className="text-[11px] text-slate-400 truncate">{it.detalhe}</div>}
+                {/* Telas criadas pelo "Daqui em diante": continuação das opções, andam junto com a principal */}
+                {it.subs?.length > 0 && (
+                  <ul className="mt-1 ml-1 pl-3 border-l-2 border-slate-600 space-y-0.5">
+                    {it.subs.map((sub) => (
+                      <li key={sub.rotulo} className={`text-xs ${sub.oculta ? 'text-slate-500 line-through' : 'text-slate-300'}`}>
+                        {sub.rotulo} <span className="text-[11px] text-slate-500">· continuação das opções</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               {it.oculta && <EyeOff className="w-4 h-4 text-rose-300 shrink-0" aria-label="Oculta" />}
               <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${it.rotulo}`} className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-700 disabled:opacity-25"><ArrowUp className="w-4 h-4" /></button>

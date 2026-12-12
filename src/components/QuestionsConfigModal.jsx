@@ -1703,8 +1703,7 @@ export default function QuestionsConfigModal({ isOpen, onClose, activeEventId = 
                 const dono = ant && ant.aba !== 'tela_1' ? lista[lista.length - 1] : null;
                 if (dono) {
                   dono.membros = [...dono.membros, ...pg.membros];
-                  dono.rotulo = `${dono.rotulo.split(' a ')[0]} a ${pg.numero}`;
-                  dono.oculta = dono.oculta && pg.membros.every((m) => config.telasExtras[m]?.ativa === false);
+                  dono.subs = [...(dono.subs || []), { rotulo: `Tela ${pg.numero}`, oculta: pg.membros.every((m) => config.telasExtras[m]?.ativa === false) }];
                   return;
                 }
                 lista.push({ id: t.id || `p${pg.membros[0]}`, membros: pg.membros, rotulo: `Tela ${pg.numero}`, detalhe: titulos.join(' · ') || 'Sem pergunta', oculta: pg.membros.every((m) => config.telasExtras[m]?.ativa === false), presaTela1: Boolean(ant && ant.aba === 'tela_1') });
